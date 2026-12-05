@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en-MY">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales & Business Performance</title>
+<style>
+:root{font:16px/1.5 system-ui,sans-serif;color:#172b2a;background:#f1f5f3;--ink:#153b35;--teal:#167b68;--line:#dce6e1;--muted:#516964}
+*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button,select,input{border:1px solid #b8ccc3;border-radius:8px;padding:.55rem .78rem;background:white;color:inherit}button{cursor:pointer;font-weight:650}button:hover{background:#e0f0e8}button.primary{background:#126753;color:white;border-color:#126753}button.primary:hover{background:#0d5141}button.danger{color:#9a3030}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e1a62a;outline-offset:2px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}aside{background:#102e2a;color:#fff;padding:26px 18px}aside strong{display:block;font-size:1.3rem;line-height:1.2;margin-bottom:8px}aside small{color:#abd1c3}nav{display:grid;gap:5px;margin-top:32px}nav button{text-align:left;background:transparent;color:#d6e9e2;border:0;padding:.65rem .8rem}nav button:hover,nav button[aria-current]{background:#235347;color:white}
+main{max-width:1480px;width:100%;margin:auto;padding:28px 32px 48px;align-self:start}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.045em;line-height:1.1}h2{font-size:1.22rem;letter-spacing:-.015em}p+ p{margin-top:.65rem}.eyebrow{text-transform:uppercase;font-weight:750;letter-spacing:.1em;color:var(--teal);font-size:.75rem;margin-bottom:.6rem}.muted,small{color:var(--muted)}.header,.row,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.header{justify-content:space-between;margin-bottom:18px}.header p{margin-top:7px}.filters{background:white;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;align-items:end}.filters label,form label{display:grid;gap:4px;font-size:.9rem;font-weight:650}.grid{display:grid;gap:14px;margin:14px 0}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.charts{grid-template-columns:1.55fr 1fr}.panel,.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}.kpi strong{display:block;font-size:clamp(1.05rem,2vw,1.65rem);letter-spacing:-.035em;margin:.18rem 0}.kpi:first-child{background:#174c3e;color:white}.kpi:first-child small{color:#d0e9e0}.panel h2{margin-bottom:.35rem}.panel+.panel{margin-top:14px}.grid .panel{margin:0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.92rem}th,td{text-align:left;padding:.66rem .55rem;border-bottom:1px solid var(--line)}th{color:var(--muted);background:#f4f8f6}td button{font-size:.86rem;padding:.32rem .55rem}tr:last-child td{border-bottom:0}tfoot{font-weight:bold}.pill{display:inline-block;background:#e0f3eb;color:#19594b;border-radius:30px;padding:.22rem .58rem;font-size:.83rem;font-weight:650}.warn{background:#fff0d1;color:#804800}.bad{background:#fbe4df;color:#963e2f}.bars{display:grid;gap:.9rem;margin-top:18px}.barhead{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.track{height:8px;border-radius:100px;background:#e5efeb;overflow:hidden;margin-top:4px}.track>i{display:block;height:100%;background:var(--teal);border-radius:inherit}.chart{width:100%;display:block;margin-top:8px;overflow:visible}.chart text{fill:var(--muted);font-size:12px}.chart circle:hover,.chart circle:focus{stroke:#cf8e15;stroke-width:4}.legend{font-size:.85rem;color:var(--muted);display:flex;gap:14px}.legend b{color:var(--teal)}.legend em{color:#9a5e16;font-style:normal}.spacer{margin-top:12px}.notice{background:#e4f3ed;color:#185243;padding:10px 14px;border-radius:8px;margin:0 0 12px}.notice:empty{display:none}dialog{width:min(560px,calc(100% - 24px));border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit}dialog::backdrop{background:#102e2a90}form .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}form input,form select{width:100%;min-width:0}.error{color:#922f27;margin-bottom:8px}.error:empty{display:none}input[type=range]{width:100%;accent-color:var(--teal)}.range-labels{display:flex;justify-content:space-between;color:var(--muted)}.stats{display:grid;gap:.65rem}.stats div{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}details{margin-top:12px}summary{cursor:pointer;font-weight:650}
+@media(max-width:1000px){main{padding:22px}.shell{grid-template-columns:175px minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
+@media(max-width:680px){.shell{display:block}aside{padding:15px}nav{display:flex;flex-wrap:wrap;margin-top:12px;gap:2px}nav button{padding:.35rem .55rem;font-size:.9rem}main{padding:16px}.panel,.kpi{padding:13px}.filters{padding:10px}.filters select{max-width:100%}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside><strong>Business<br>Intelligence Centre</strong><small>Sales &amp; performance</small><nav id="nav" aria-label="Modules"></nav></aside>
+<main><header class="header"><div><div class="eyebrow">Malaysia · 2025–2026 sample data</div><h1 id="title"></h1><p id="subtitle" class="muted"></p></div><div id="actions" class="row"></div></header><div id="notice" role="status" class="notice"></div><section id="filters" class="filters" aria-label="Report filters" hidden></section><div id="view"></div></main>
+</div>
+<dialog id="editor" aria-labelledby="editor-title"><form id="form"><h2 id="editor-title"></h2><div id="fields" class="fields"></div><p id="error" class="error" role="alert"></p><div class="row"><button class="primary" id="save">Save</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+<noscript>Enable JavaScript to use this app.</noscript>
+<script>
+
+'use strict';
+const $ = id => document.getElementById(id);
+const categories = ['Electronics','Furniture','Office Supplies'];
+const regions = ['Klang Valley','Penang','Johor','Sabah','Sarawak'];
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const targets = {'2025':[19000,9000,3500],'2026':[22500,10500,4200]};
+const views = {
+  Dashboard:['Performance overview','Track revenue, gross profit, units sold and sales targets.'],
+  Products:['Product catalogue','Manage SKUs, selling prices and unit costs.'],
+  Sales:['Sales register','Record transactions and review the sales behind your reports.'],
+  Inventory:['Inventory','Track stock on hand, reorder levels and stock value.'],
+  Analytics:['Sales analytics','Compare products, categories, regions and reporting months.'],
+  Forecast:['Scenario forecast','Explore how changes in sales and costs affect an equivalent reporting period.'],
+  Reports:['Reports','Download the selected reporting scope as spreadsheet-ready CSV.']
+};
+const key = 'sbpms-malaysia-v1';
+const money = cents => 'RM ' + (cents / 100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const integer = value => value.toLocaleString('en-MY');
+const percent = value => value === null ? '—' : value.toFixed(1) + '%';
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const margin = t => t.revenue ? 100 * t.profit / t.revenue : null;
+const id = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
+const malaysiaToday = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kuala_Lumpur'}).format(new Date());
+const seed = () => {
+  const products = [
+    ['EL-101','Business Laptop',0,2699,1930,20],['EL-102','27-inch Monitor',0,899,560,42],['EL-103','Wireless Headset',0,239,128,8],
+    ['FU-101','Ergonomic Chair',1,759,495,28],['FU-102','Standing Desk',1,1199,840,5],['FU-103','Storage Cabinet',1,479,311,32],
+    ['OS-101','A4 Paper Carton',2,108,76,62],['OS-102','Desk Organiser',2,45,23,0],['OS-103','Presentation Kit',2,89,49,30]
+  ].map(([sku,name,cat,price,cost,onHand],i)=>({id:'p'+i,sku,name,category:categories[cat],price:price*100,cost:cost*100,stockBase:onHand,reorder:cat===2?20:10}));
+  const sales=[];
+  const seasonal=[78,83,99,95,88,110,95,102,111,107,132,149];
+  for(const year of [2025,2026]) for(let month=0;month<12;month++) products.forEach((p,i)=>{
+    const qty=Math.round((6+(i*13+month*7)%16)*seasonal[month]*(year===2026?1.16:1)/100);
+    const date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(5+i*2).padStart(2,'0');
+    sales.push({id:'s'+sales.length,product:p.id,name:p.name,sku:p.sku,category:p.category,date,qty,price:p.price,cost:p.cost,region:regions[(month+i+year)%regions.length]});
+    p.stockBase+=qty;
+  });
+  return {products,sales};
+};
+let data, storage=true;
+try {
+  const saved=localStorage.getItem(key);
+  data=saved?JSON.parse(saved):seed();
+  if(!Array.isArray(data?.products)||!Array.isArray(data?.sales)) throw Error('Invalid storage');
+  localStorage.setItem(key,JSON.stringify(data));
+} catch { data=data?.products&&Array.isArray(data.sales)?data:seed();storage=false; }
+const write = next => {
+  data=next;
+  try {localStorage.setItem(key,JSON.stringify(data));storage=true;} catch {storage=false;}
+};
+let page='Dashboard', year='2026', category='',period='0', region='', growth=10,costGrowth=0;
+let openEditor;
+const reportPages=['Dashboard','Sales','Analytics','Forecast','Reports'];
+const product = pid => data.products.find(p=>p.id===pid);
+const used = (pid,except) => data.sales.reduce((sum,s)=>sum+(s.product===pid&&s.id!==except?s.qty:0),0);
+const onHand = p => p.stockBase-used(p.id);
+const monthList = () => Array.from({length:12},(_,i)=>i).slice(period==='0'?0:(+period-1)*3,period==='0'?12:+period*3);
+const selected = () => data.sales.filter(s=>(!year||s.date.slice(0,4)===year)&&(!category||s.category===category)&&(!region||s.region===region)&&monthList().includes(+s.date.slice(5,7)-1));
+const totals = rows => {
+  const result={revenue:0,cost:0,profit:0,qty:0,count:rows.length};
+  for(const s of rows){result.revenue+=s.price*s.qty;result.cost+=s.cost*s.qty;result.qty+=s.qty;}
+  result.profit=result.revenue-result.cost;
+  return result;
+};
+const group = (rows,labels,attribute) => labels.map(label=>({label,...totals(rows.filter(r=>attribute(r)===label))}));
+const years = () => [...new Set(['2025','2026',...data.sales.map(s=>s.date.slice(0,4))])].sort().reverse();
+const monthly = rows => {
+  const labels=(year?[year]:years().reverse()).flatMap(y=>monthList().map(m=>y+'-'+String(m+1).padStart(2,'0')));
+  return group(rows,labels,s=>s.date.slice(0,7));
+};
+const labelMonth = label => months[+label.slice(5)-1]+' '+label.slice(0,4);
+const options = (values,active) => values.map(([v,l])=>'<option value="'+esc(v)+'"'+(v===active?' selected':'')+'>'+esc(l)+'</option>').join('');
+const choose = (name,label,values,active) => '<label>'+label+'<select name="'+name+'" id="'+name+'">'+options(values,active)+'</select></label>';
+const notice = text => {
+  $('notice').textContent=[text,!storage?'Browser storage is unavailable. Changes may be lost when you reload or close this page.':''].filter(Boolean).join(' ');
+};
+const button = (text,action,style='') => '<button type="button" class="'+style+'" data-action="'+esc(action)+'">'+text+'</button>';
+const panel = (title,content) => '<section class="panel"><h2>'+title+'</h2>'+content+'</section>';
+const kpi = (title,value,detail='') => '<div class="kpi"><small>'+title+'</small><strong>'+value+'</strong><small>'+detail+'</small></div>';
+const table = (heads,body,foot='') => '<div class="table-wrap"><table><thead><tr>'+heads.map(h=>'<th scope="col">'+h+'</th>').join('')+'</tr></thead><tbody>'+(body.length?body.map(c=>'<tr>'+c.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join(''):'<tr><td colspan="'+heads.length+'">No matching records.</td></tr>')+'</tbody>'+foot+'</table></div>';
+const breakdown = rows => table(['Group','Revenue','Cost','Gross profit','Margin','Units'],rows.map(t=>[esc(t.label),money(t.revenue),money(t.cost),money(t.profit),percent(margin(t)),integer(t.qty)]));
+const bars = groups => {
+  const max=Math.max(1,...groups.map(t=>t.revenue));
+  return '<div class="bars">'+groups.map(t=>'<div><div class="barhead"><span>'+esc(t.label)+'</span><strong>'+money(t.revenue)+'</strong></div><div class="track"><i style="width:'+100*t.revenue/max+'%"></i></div></div>').join('')+'</div>';
+};
+const chart = points => {
+  const min=Math.min(0,...points.map(t=>t.profit)),max=Math.max(1,...points.map(t=>t.revenue));
+  const x=i=>72+i*530/Math.max(1,points.length-1);
+  const y=v=>176-150*(v-min)/(max-min);
+  const rules=Array.from({length:4},(_,i)=>{
+    const v=min+(max-min)*i/3;
+    const label='RM '+(Math.abs(v)>=100000?(v/100000).toFixed(1)+'k':Math.round(v/100));
+    return '<line x1="72" x2="602" y1="'+y(v)+'" y2="'+y(v)+'" stroke="#dce6e1"/><text x="0" y="'+(y(v)+4)+'">'+label+'</text>';
+  }).join('');
+  const series=(attr,color,label)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+points.map((t,i)=>x(i)+','+y(t[attr])).join(' ')+'"/>'+points.map((t,i)=>{
+    const description=labelMonth(t.label)+' '+label+' '+money(t[attr]);
+    return '<circle tabindex="0" aria-label="'+description+'" cx="'+x(i)+'" cy="'+y(t[attr])+'" r="4" fill="'+color+'"><title>'+description+'</title></circle>';
+  }).join('');
+  const labels=points.map((t,i)=>i%Math.ceil(points.length/6)===0?'<text x="'+x(i)+'" y="200" text-anchor="middle">'+labelMonth(t.label).slice(0,3)+(year?'':' '+t.label.slice(2,4))+'</text>':'').join('');
+  return '<svg class="chart" viewBox="0 0 630 211" role="group" aria-label="Monthly revenue and gross profit line chart">'+rules+series('revenue','#167b68','revenue')+series('profit','#af701f','gross profit')+labels+'</svg><div class="legend"><b>● Revenue</b><em>● Gross profit</em></div>';
+};
+const scope = () => [year||'All years',period==='0'?'All months':'Q'+period,category||'All categories',region||'All regions'].join(' · ');
+function dashboard(rows,t) {
+  const points=monthly(rows), cats=group(rows,categories,s=>s.category).filter(c=>!category||c.label===category);
+  const target=region?0:(year?[year]:years()).reduce((sum,y)=>sum+(targets[y]?.reduce((m,v,i)=>m+(!category||categories[i]===category?v:0),0)||0),0)*monthList().length*100;
+  const best=points.reduce((a,b)=>b.revenue>a.revenue?b:a,points[0]);
+  const lead=[...cats].sort((a,b)=>b.revenue-a.revenue)[0];
+  const profit=[...cats].filter(c=>c.revenue).sort((a,b)=>margin(b)-margin(a))[0];
+  const alerts=data.products.filter(p=>(!category||p.category===category)&&onHand(p)<=p.reorder).length;
+  return '<div class="grid kpis">'+kpi('Total revenue',money(t.revenue),'Cost of goods '+money(t.cost))+kpi('Gross profit',money(t.profit),percent(margin(t))+' gross margin')+kpi('Units sold',integer(t.qty),integer(t.count)+' transactions')+kpi('Sales target achieved',target?percent(t.revenue/target*100):'—',target?'Target '+money(target):'Target unavailable for this scope')+'</div>'
+    +'<div class="grid charts">'+panel('Monthly business performance','<small>'+esc(scope())+'</small>'+chart(points))+panel('Revenue by category',bars(cats))+'</div>'
+    +panel('Business insights','<p>'+(best.revenue?'Best sales month was <strong>'+labelMonth(best.label)+'</strong> with <strong>'+money(best.revenue)+'</strong> in revenue.':'No revenue in the selected scope.')+'</p>'
+    +(lead?.revenue?'<p><strong>'+esc(lead.label)+'</strong> led by revenue. <strong>'+esc(profit.label)+'</strong> had the highest category margin at '+percent(margin(profit))+'.</p>':'')
+    +'<p>'+alerts+' products are at or below their reorder levels in the selected categories. '+button('Review inventory','page:Inventory')+'</p>')
+    +panel('Monthly sales data',breakdown(points.map(p=>({...p,label:labelMonth(p.label)})).concat({...t,label:'Total'})));
+}
+
+const sortSales = rows => [...rows].sort((a,b)=>b.date.localeCompare(a.date));
+function catalogue(inventory) {
+  const ordered=[...data.products].sort((a,b)=>a.sku.localeCompare(b.sku));
+  if(!inventory) return panel('Products',table(['SKU','Product','Category','Price','Unit cost','Actions'],ordered.map(p=>[
+    esc(p.sku),esc(p.name),esc(p.category),money(p.price),money(p.cost),
+    button('Edit','product:'+p.id)+' '+button('Delete','delete-product:'+p.id,'danger')
+  ])));
+  const alerts=ordered.filter(p=>onHand(p)<=p.reorder).length;
+  return '<div class="grid kpis">'+kpi('Stock on hand',integer(ordered.reduce((sum,p)=>sum+onHand(p),0)),'Across all products')+
+    kpi('Stock value',money(ordered.reduce((sum,p)=>sum+onHand(p)*p.cost,0)),'At current unit costs')+
+    kpi('Reorder alerts',integer(alerts),'At or below reorder level')+'</div>'+
+    panel('Stock levels',table(['SKU','Product','Category','On hand','Reorder at','Status','Actions'],ordered.map(p=>{
+      const stock=onHand(p);
+      return [esc(p.sku),esc(p.name),esc(p.category),integer(stock),integer(p.reorder),
+        stock===0?'<span class="pill bad">Out of stock</span>':stock<=p.reorder?'<span class="pill warn">Low stock</span>':'<span class="pill">In stock</span>',
+        button('Adjust stock','stock:'+p.id)];
+    })));
+}
+function saleRegister(rows) {
+  return panel('Transactions','<p class="muted">'+integer(rows.length)+' records · '+esc(scope())+'</p>'+table(
+    ['Date','Product','Category','Region','Units','Unit price','Revenue','Gross profit','Actions'],
+    sortSales(rows).map(s=>[s.date,esc(s.name),esc(s.category),esc(s.region),integer(s.qty),money(s.price),money(s.qty*s.price),
+      money(s.qty*(s.price-s.cost)),button('Edit','sale:'+s.id)+' '+button('Delete','delete-sale:'+s.id,'danger')])
+  ));
+}
+function analytics(rows) {
+  const productGroups=new Map();
+  for(const s of rows){
+    if(!productGroups.has(s.product)) productGroups.set(s.product,[]);
+    productGroups.get(s.product).push(s);
+  }
+  const products=[...productGroups.values()].map(items=>({label:items[0].name+' ('+items[0].sku+')',...totals(items)}));
+  products.sort((a,b)=>b.profit-a.profit);
+  const groups=group(rows,categories,s=>s.category).filter(c=>!category||c.label===category);
+  return panel('Category profitability',breakdown(groups))+
+    panel('Products ranked by gross profit',breakdown(products))+
+    panel('Regional performance',breakdown(group(rows,region?[region]:regions,s=>s.region)))+
+    panel('Monthly performance',breakdown(monthly(rows).map(p=>({...p,label:labelMonth(p.label)}))));
+}
+const simulation = (t,g,c) => {
+  const revenue=Math.round(t.revenue*(1+g/100));
+  const cost=Math.round(t.cost*(1+g/100)*(1+c/100));
+  return {...t,revenue,cost,profit:revenue-cost};
+};
+const signed = value => (value>0?'+':'')+value+'%';
+function forecast(rows,t) {
+  return '<div class="grid charts">'+panel('Scenario assumptions','<p class="muted">'+esc(scope())+'</p>'+
+    '<div class="row spacer">'+button('Conservative','preset:conservative')+button('Baseline','preset:baseline')+button('Growth','preset:growth')+'</div>'+
+    '<p class="spacer"><label for="growth">Sales volume change <strong id="growth-value"></strong></label></p>'+
+    '<input id="growth" type="range" min="-20" max="50" step="1" value="'+growth+'"><div class="range-labels"><small>−20%</small><small>+50%</small></div>'+
+    '<p class="spacer"><label for="cost-growth">Unit cost change <strong id="cost-growth-value"></strong></label></p>'+
+    '<input id="cost-growth" type="range" min="-25" max="50" step="1" value="'+costGrowth+'"><div class="range-labels"><small>−25%</small><small>+50%</small></div>')+
+    panel('Projected results','<div id="simulation"></div>')+'</div>'+
+    panel('How the scenario works','<p>Projected revenue and cost scale with the assumed volume change. Projected cost also reflects the unit cost change. Selling prices and product mix stay constant. At 0% unit cost change, the gross margin stays constant apart from rounding.</p><p class="muted">This is a deterministic what-if calculation using the filtered historical totals. It uses no AI model or statistical prediction.</p>');
+}
+function paintForecast(t) {
+  const s=simulation(t,growth,costGrowth);
+  $('growth-value').textContent=signed(growth);$('cost-growth-value').textContent=signed(costGrowth);
+  $('simulation').innerHTML=(t.count?'':'<p class="muted">No transactions in this reporting scope.</p>')+
+    table(['Metric','Historical','Projected'],[
+      ['Revenue',money(t.revenue),money(s.revenue)],['Cost of goods',money(t.cost),money(s.cost)],
+      ['Gross profit',money(t.profit),money(s.profit)],['Gross margin',percent(margin(t)),percent(margin(s))]
+    ]);
+}
+function reports(rows,t) {
+  return panel('Export reports','<p class="muted">'+esc(scope())+'</p>'+
+    '<div class="row spacer">'+button('Monthly performance CSV','export:monthly','primary')+button('Sales transactions CSV','export:sales')+
+    button('Inventory CSV · all products','export:inventory')+'</div>'+
+    '<p class="spacer">'+integer(t.count)+' transactions · '+money(t.revenue)+' revenue · '+money(t.profit)+' gross profit</p>')+
+    panel('Monthly report preview',breakdown(monthly(rows).map(p=>({...p,label:labelMonth(p.label)})).concat({...t,label:'Total'})));
+}
+const decimal = cents => (cents/100).toFixed(2);
+function csvCell(value) {
+  let cell=String(value ?? '');
+  if(typeof value==='string'&&/^[\s]*[=+@-]/.test(cell)&&!/^-\d+(\.\d+)?$/.test(cell)) cell="'"+cell;
+  return '"'+cell.replace(/"/g,'""')+'"';
+}
+function exportReport(type) {
+  const rows=selected(),t=totals(rows);
+  const summary = p=>[p.label,decimal(p.revenue),decimal(p.cost),decimal(p.profit),margin(p)?.toFixed(2)??'',p.qty,p.count];
+  const records={
+    monthly:()=>[['Month','Revenue (RM)','Cost (RM)','Gross profit (RM)','Gross margin (%)','Units','Transactions'],...monthly(rows).map(summary),summary({...t,label:'Total'})],
+    sales:()=>[['Transaction ID','Date','SKU','Product','Category','Region','Units','Unit price (RM)','Unit cost (RM)','Revenue (RM)','Gross profit (RM)'],
+      ...sortSales(rows).map(s=>[s.id,s.date,s.sku,s.name,s.category,s.region,s.qty,decimal(s.price),decimal(s.cost),decimal(s.price*s.qty),decimal((s.price-s.cost)*s.qty)])],
+    inventory:()=>[['SKU','Product','Category','On hand','Reorder level','Unit cost (RM)','Stock value (RM)'],
+      ...data.products.map(p=>[p.sku,p.name,p.category,onHand(p),p.reorder,decimal(p.cost),decimal(onHand(p)*p.cost)])]
+  }[type]();
+  const csv='\uFEFF'+records.map(row=>row.map(csvCell).join(',')).join('\r\n')+'\r\n';
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  const link=document.createElement('a');
+  link.href=url;link.download=type+(type==='inventory'?'':'-'+(year||'all-years')+(period==='0'?'':'-Q'+period))+'.csv';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  notice('CSV download started.');
+}
+function render(message='') {
+  $('nav').innerHTML=Object.keys(views).map(name=>'<button type="button" data-action="page:'+name+'"'+(name===page?' aria-current="page"':'')+'>'+name+'</button>').join('');
+  $('title').textContent=views[page][0];$('subtitle').textContent=views[page][1];
+  $('actions').innerHTML=page==='Products'?button('Add product','product','primary'):
+    ['Sales','Dashboard'].includes(page)?button('Record sale','sale','primary'):'';
+  const filter=$('filters');
+  filter.style.display=reportPages.includes(page)?'':'none';
+  filter.hidden=!reportPages.includes(page);
+  filter.innerHTML=choose('year','Year',[['','All years'],...years().map(y=>[y,y])],year)+
+    choose('category','Category',[['','All categories'],...categories.map(c=>[c,c])],category)+
+    choose('period','Period',[['0','Full year'],['1','Q1 · Jan–Mar'],['2','Q2 · Apr–Jun'],['3','Q3 · Jul–Sep'],['4','Q4 · Oct–Dec']],period)+
+    choose('region','Region',[['','All regions'],...regions.map(r=>[r,r])],region)+button('Reset filters','reset');
+  const rows=selected(), t=totals(rows);
+  $('view').innerHTML={
+    Dashboard:()=>dashboard(rows,t),Products:()=>catalogue(false),Sales:()=>saleRegister(rows),
+    Inventory:()=>catalogue(true),Analytics:()=>analytics(rows),Forecast:()=>forecast(rows,t),Reports:()=>reports(rows,t)
+  }[page]();
+  if(page==='Forecast')paintForecast(t);
+  notice(message);
+}
+const field = (name,label,value,type='text',attrs='') => '<label>'+label+'<input required name="'+name+'" id="field-'+name+'" type="'+type+'" value="'+esc(value)+'" '+attrs+'></label>';
+const quantity = (name,label,value,min=0) => field(name,label,value,'number','min="'+min+'" max="1000000" step="1"');
+const currency = (name,label,value) => field(name,label,value===undefined?'':decimal(value),'number','min="0" max="1000000" step="0.01"');
+function startEditor(kind,recordId) {
+  const p=product(recordId), s=data.sales.find(row=>row.id===recordId);
+  const dialog=$('editor');
+  $('error').textContent='';
+  $('save').textContent='Save';
+  openEditor={kind,recordId};
+  if(kind==='product'){
+    $('editor-title').textContent=p?'Edit product':'Add product';
+    $('fields').innerHTML=field('sku','SKU',p?.sku,'text','maxlength="30"')+field('name','Product name',p?.name,'text','maxlength="100"')+
+      choose('product-category','Category',categories.map(c=>[c,c]),p?.category??categories[0])+
+      currency('price','Selling price (RM)',p?.price)+currency('cost','Unit cost (RM)',p?.cost)+
+      quantity('reorder','Reorder level',p?.reorder??10)+(p?'':quantity('stock','Opening stock',0));
+  }else if(kind==='stock'){
+    $('editor-title').textContent='Adjust stock · '+p.name;
+    $('fields').innerHTML=quantity('stock','New stock on hand',onHand(p))+quantity('reorder','Reorder level',p.reorder);
+  }else if(kind==='sale'){
+    if(!data.products.length){notice('Add a product before recording a sale.');return;}
+    const current=product(s?.product)??data.products.find(item=>onHand(item)>0)??data.products[0];
+    $('editor-title').textContent=s?'Edit sale':'Record sale';
+    $('fields').innerHTML=choose('sale-product','Product',data.products.map(item=>[item.id,item.sku+' · '+item.name]),current.id)+
+      field('date','Sale date',s?.date??malaysiaToday(),'date','min="2000-01-01" max="2099-12-31"')+
+      choose('sale-region','Region',regions.map(r=>[r,r]),s?.region??(region||regions[0]))+
+      quantity('qty','Units',s?.qty??1,1)+currency('price','Unit selling price (RM)',s?.price??current.price)+
+      currency('cost','Unit cost (RM)',s?.cost??current.cost)+'<small id="available"></small>';
+    const saleProduct=$('sale-product');
+    const updateStock=()=>{$('available').textContent='Available units: '+integer(product(saleProduct.value).stockBase-used(saleProduct.value,s?.id));};
+    saleProduct.addEventListener('change',()=>{
+      const chosen=product(saleProduct.value);
+      $('field-price').value=decimal(chosen.id===s?.product?s.price:chosen.price);
+      $('field-cost').value=decimal(chosen.id===s?.product?s.cost:chosen.cost);
+      updateStock();
+    });
+    updateStock();
+  }else{
+    const deletingProduct=kind==='delete-product';
+    if(deletingProduct&&data.sales.some(row=>row.product===p.id)){
+      notice('This product has sales history and cannot be deleted while those transactions exist.');return;
+    }
+    $('editor-title').textContent=deletingProduct?'Delete product?':'Delete sale?';
+    $('fields').innerHTML='<p style="grid-column:1/-1">'+(deletingProduct?esc(p.name)+' will be removed from the catalogue.':
+      'This sale will be removed and '+integer(s.qty)+' units returned to stock.')+'</p>';
+    $('save').textContent='Delete';
+  }
+  dialog.showModal();
+}
+const upsert = (items,item) => items.some(row=>row.id===item.id)?items.map(row=>row.id===item.id?item:row):[...items,item];
+$('form').addEventListener('submit',event=>{
+  event.preventDefault();
+  if(!openEditor)return;
+  const {kind,recordId}=openEditor, values=new FormData(event.currentTarget);
+  const get=name=>String(values.get(name)??'').trim();
+  const num=name=>Number(get(name)), cents=name=>Math.round(num(name)*100);
+  const fail=message=>{$('error').textContent=message;};
+  let message;
+  if(kind==='product'){
+    const sku=get('sku'), name=get('name'), prior=product(recordId);
+    if(!sku||!name) return fail('Enter a SKU and a product name.');
+    if(data.products.some(p=>p.id!==recordId&&p.sku.toLowerCase()===sku.toLowerCase()))return fail('That SKU is already in use.');
+    const item={id:recordId??id(),sku,name,category:get('product-category'),price:cents('price'),cost:cents('cost'),
+      reorder:num('reorder'),stockBase:prior?.stockBase??num('stock')};
+    write({...data,products:upsert(data.products,item)});message='Product saved.';
+  }else if(kind==='stock'){
+    const p=product(recordId);
+    write({...data,products:upsert(data.products,{...p,reorder:num('reorder'),stockBase:num('stock')+used(p.id)})});message='Stock updated.';
+  }else if(kind==='sale'){
+    const p=product(get('sale-product')), prior=data.sales.find(s=>s.id===recordId), qty=num('qty');
+    const available=p.stockBase-used(p.id,recordId);
+    if(qty>available)return fail('Only '+integer(available)+' units are available for this sale.');
+    const snapshot=prior?.product===p.id?prior:p;
+    const sale={id:recordId??id(),product:p.id,name:snapshot.name,sku:snapshot.sku,category:snapshot.category,
+      date:get('date'),region:get('sale-region'),qty,price:cents('price'),cost:cents('cost')};
+    write({...data,sales:upsert(data.sales,sale)});
+    message=selected().some(s=>s.id===sale.id)?'Sale saved and stock updated.':'Sale saved and stock updated. The sale is outside the current filters.';
+  }else if(kind==='delete-product'){
+    write({...data,products:data.products.filter(p=>p.id!==recordId)});message='Product deleted.';
+  }else{
+    write({...data,sales:data.sales.filter(s=>s.id!==recordId)});message='Sale deleted and stock restored.';
+  }
+  $('editor').close();render(message);
+});
+$('cancel').addEventListener('click',()=>$('editor').close());
+$('editor').addEventListener('close',()=>{openEditor=undefined;});
+document.addEventListener('click',event=>{
+  const node=event.target.closest('[data-action]');
+  if(!node)return;
+  const [action,arg]=node.dataset.action.split(':');
+  if(action==='page'){page=arg;render();[...$('nav').querySelectorAll('button')].find(b=>b.dataset.action===node.dataset.action)?.focus();}
+  else if(action==='reset'){year='2026';category='';period='0';region='';render();$('year').focus();}
+  else if(action==='preset'){
+    [growth,costGrowth]={conservative:[-10,5],baseline:[0,0],growth:[15,0]}[arg];
+    $('growth').value=growth;$('cost-growth').value=costGrowth;paintForecast(totals(selected()));
+  }else if(action==='export')exportReport(arg);
+  else startEditor(action,arg);
+});
+$('filters').addEventListener('change',event=>{
+  const filter=event.target.id,value=event.target.value;
+  if(filter==='year')year=value;
+  if(filter==='category')category=value;
+  if(filter==='period')period=value;
+  if(filter==='region')region=value;
+  render();$(filter).focus();
+});
+$('view').addEventListener('input',event=>{
+  if(page!=='Forecast')return;
+  if(event.target.id==='growth')growth=Number(event.target.value);
+  if(event.target.id==='cost-growth')costGrowth=Number(event.target.value);
+  paintForecast(totals(selected()));
+});
+window.addEventListener('storage',event=>{
+  if(event.key!==key || !event.newValue || $('editor').open)return;
+  try {
+    const next=JSON.parse(event.newValue);
+    if(Array.isArray(next.products)&&Array.isArray(next.sales)){data=next;render('Records refreshed from another tab.');}
+  }catch{}
+});
+render();
+</script>
+</body>
+</html>
