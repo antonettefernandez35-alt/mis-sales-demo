@@ -16,7 +16,7 @@ main{max-width:1480px;width:100%;margin:auto;padding:28px 32px 48px;align-self:s
 .chat-widget [hidden]{display:none}.chat-toggle{box-shadow:0 4px 16px #102e2a38;border-radius:100px}
 .chat-panel{width:min(360px,calc(100vw - 28px));max-height:min(530px,calc(100dvh - 82px));display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 34px #102e2a38}
 .chat-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#174c3e;color:white}.chat-header button{background:transparent;color:white;border-color:#95b8a9;font-size:.85rem;padding:.25rem .5rem}
-.chat-log{display:grid;gap:8px;min-height:0;overflow:auto;padding:12px;overscroll-behavior:contain}.chat-log p{margin:0;padding:8px 10px;border-radius:10px;background:#eef5f1;font-size:.9rem;overflow-wrap:anywhere}.chat-log p[data-speaker="You"]{background:#d5eee3;justify-self:end;max-width:90%}
+.chat-log{display:grid;gap:8px;min-height:0;overflow:auto;padding:12px;overscroll-behavior:contain}.chat-log p{margin:0;padding:8px 10px;border-radius:10px;background:#eef5f1;font-size:.9rem;white-space:pre-line;overflow-wrap:anywhere}.chat-log p[data-speaker="You"]{background:#d5eee3;justify-self:end;max-width:90%}
 .chat-prompts,.chat-form{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}.chat-prompts{flex-wrap:wrap}.chat-prompts button{font-size:.8rem;padding:.3rem .48rem}.chat-form input{flex:1;min-width:0;width:100%}
 body{padding-bottom:58px}
 
@@ -46,7 +46,7 @@ label[hidden]{display:none}
       <p><strong>Assistant</strong><br>Ask about your filtered sales, low stock or how to use the dashboard. Replies use built-in rules.</p>
     </div>
     <div class="chat-prompts" id="chat-prompts" aria-label="Suggested questions">
-      <button type="button">Sales summary</button><button type="button">Order quantity by city</button><button type="button">Low stock</button><button type="button">Export a report</button>
+      <button type="button">Sales summary</button><button type="button">Order quantity by city</button><button type="button">Workbook sales totals</button><button type="button">Low stock</button><button type="button">Export a report</button>
     </div>
     <form id="chat-form" class="chat-form"><input id="chat-input" aria-label="Your message" placeholder="Ask a question" required maxlength="240" autocomplete="off"><button type="submit" class="primary">Send</button></form>
   </section>
@@ -454,8 +454,40 @@ window.addEventListener('storage',event=>{
 });
 
 const workbookCityQuantities=[{"year":"2020","quantities":[12641,313]},{"year":"2021","quantities":[12632,470]},{"year":"2022","quantities":[11804,693]},{"year":"2023","quantities":[14346,486]}];
+const workbookSalesBreakdown=[["District","2020","Betong","Kabong","RM 326,803.06"],["District","2020","Betong","Pusa","RM 317,772.27"],["District","2020","Betong","Saratok","RM 23,817.95"],["Division subtotal","2020","Betong","","RM 668,393.28"],["District","2020","Bintulu","Tatau","RM 226,456.43"],["Division subtotal","2020","Bintulu","","RM 226,456.43"],["District","2020","Kapit","Belaga","RM 455,750.11"],["District","2020","Kapit","Song","RM 326,776.31"],["Division subtotal","2020","Kapit","","RM 782,526.42"],["District","2020","Kuching","Bau","RM 482,247.24"],["District","2020","Kuching","Lundu","RM 563,596.17"],["Division subtotal","2020","Kuching","","RM 1,045,843.41"],["District","2020","Limbang","Lawas","RM 905,639.46"],["Division subtotal","2020","Limbang","","RM 905,639.46"],["District","2020","Samarahan","Asajaya","RM 370,323.02"],["Division subtotal","2020","Samarahan","","RM 370,323.02"],["District","2020","Serian","Tebedu","RM 190,377.80"],["Division subtotal","2020","Serian","","RM 190,377.80"],["District","2020","Sri Aman","Lubok Antu","RM 19,579.64"],["Division subtotal","2020","Sri Aman","","RM 19,579.64"],["Year total","2020","","","RM 4,209,139.46"],["District","2021","Betong","Kabong","RM 322,661.28"],["District","2021","Betong","Pusa","RM 155,368.74"],["District","2021","Betong","Saratok","RM 30,398.07"],["Division subtotal","2021","Betong","","RM 508,428.09"],["District","2021","Bintulu","Tatau","RM 270,224.55"],["Division subtotal","2021","Bintulu","","RM 270,224.55"],["District","2021","Kapit","Belaga","RM 253,846.70"],["District","2021","Kapit","Song","RM 291,163.12"],["Division subtotal","2021","Kapit","","RM 545,009.82"],["District","2021","Kuching","Bau","RM 356,161.47"],["District","2021","Kuching","Lundu","RM 495,628.96"],["Division subtotal","2021","Kuching","","RM 851,790.43"],["District","2021","Limbang","Lawas","RM 772,618.48"],["Division subtotal","2021","Limbang","","RM 772,618.48"],["District","2021","Samarahan","Asajaya","RM 369,738.96"],["Division subtotal","2021","Samarahan","","RM 369,738.96"],["District","2021","Serian","Tebedu","RM 200,177.98"],["Division subtotal","2021","Serian","","RM 200,177.98"],["District","2021","Sri Aman","Lubok Antu","RM 31,692.50"],["Division subtotal","2021","Sri Aman","","RM 31,692.50"],["Year total","2021","","","RM 3,549,680.80"],["District","2022","Betong","Kabong","RM 288,183.42"],["District","2022","Betong","Pusa","RM 49,772.45"],["District","2022","Betong","Saratok","RM 19,315.70"],["Division subtotal","2022","Betong","","RM 357,271.57"],["District","2022","Bintulu","Tatau","RM 271,317.31"],["Division subtotal","2022","Bintulu","","RM 271,317.31"],["District","2022","Kapit","Belaga","RM 324,916.80"],["District","2022","Kapit","Song","RM 386,643.81"],["Division subtotal","2022","Kapit","","RM 711,560.60"],["District","2022","Kuching","Bau","RM 450,166.44"],["District","2022","Kuching","Lundu","RM 390,621.84"],["Division subtotal","2022","Kuching","","RM 840,788.29"],["District","2022","Limbang","Lawas","RM 656,741.99"],["Division subtotal","2022","Limbang","","RM 656,741.99"],["District","2022","Samarahan","Asajaya","RM 319,538.29"],["Division subtotal","2022","Samarahan","","RM 319,538.29"],["District","2022","Serian","Tebedu","RM 240,698.74"],["Division subtotal","2022","Serian","","RM 240,698.74"],["District","2022","Sri Aman","Lubok Antu","RM 38,899.92"],["Division subtotal","2022","Sri Aman","","RM 38,899.92"],["Year total","2022","","","RM 3,436,816.70"],["District","2023","Betong","Kabong","RM 289,464.85"],["District","2023","Betong","Pusa","RM 161,298.07"],["District","2023","Betong","Saratok","RM 29,392.34"],["Division subtotal","2023","Betong","","RM 480,155.26"],["District","2023","Bintulu","Tatau","RM 207,869.08"],["Division subtotal","2023","Bintulu","","RM 207,869.08"],["District","2023","Kapit","Belaga","RM 429,942.21"],["District","2023","Kapit","Song","RM 368,265.55"],["Division subtotal","2023","Kapit","","RM 798,207.76"],["District","2023","Kuching","Bau","RM 416,216.35"],["District","2023","Kuching","Lundu","RM 442,910.81"],["Division subtotal","2023","Kuching","","RM 859,127.16"],["District","2023","Limbang","Lawas","RM 728,212.56"],["Division subtotal","2023","Limbang","","RM 728,212.56"],["District","2023","Samarahan","Asajaya","RM 450,594.81"],["Division subtotal","2023","Samarahan","","RM 450,594.81"],["District","2023","Serian","Tebedu","RM 169,592.82"],["Division subtotal","2023","Serian","","RM 169,592.82"],["District","2023","Sri Aman","Lubok Antu","RM 26,204.42"],["Division subtotal","2023","Sri Aman","","RM 26,204.42"],["Year total","2023","","","RM 3,719,963.86"],["Grand total","","","","RM 14,915,600.82"],["Division total, all years","","Betong","","RM 2,014,248.20"],["District total, all years","","Betong","Kabong","RM 1,227,112.61"],["District total, all years","","Betong","Pusa","RM 684,211.52"],["District total, all years","","Betong","Saratok","RM 102,924.07"],["Division total, all years","","Bintulu","","RM 975,867.37"],["District total, all years","","Bintulu","Tatau","RM 975,867.37"],["Division total, all years","","Kapit","","RM 2,837,304.60"],["District total, all years","","Kapit","Belaga","RM 1,464,455.82"],["District total, all years","","Kapit","Song","RM 1,372,848.78"],["Division total, all years","","Kuching","","RM 3,597,549.28"],["District total, all years","","Kuching","Bau","RM 1,704,791.49"],["District total, all years","","Kuching","Lundu","RM 1,892,757.78"],["Division total, all years","","Limbang","","RM 3,063,212.48"],["District total, all years","","Limbang","Lawas","RM 3,063,212.48"],["Division total, all years","","Samarahan","","RM 1,510,195.08"],["District total, all years","","Samarahan","Asajaya","RM 1,510,195.08"],["Division total, all years","","Serian","","RM 800,847.33"],["District total, all years","","Serian","Tebedu","RM 800,847.33"],["Division total, all years","","Sri Aman","","RM 116,376.48"],["District total, all years","","Sri Aman","Lubok Antu","RM 116,376.48"]];
+
+function workbookSalesReply(query) {
+  const year=query.match(/\b20\d{2}\b/)?.[0];
+  const names=column=>[...new Set(workbookSalesBreakdown.map(row=>row[column]).filter(Boolean))]
+    .filter(name=>(' '+query.replace(/[^\p{L}\p{N}]+/gu,' ')+' ').includes(' '+name.toLowerCase()+' '));
+  const divisions=names(2), districts=names(3);
+  const select=(level,filter=()=>true)=>workbookSalesBreakdown.filter(row=>row[0]===level&&filter(row));
+  const describe=rows=>rows.map(row=>[row[1],row[2],row[3]].filter(Boolean).join(' · ')+' — '+row[4]).join('\n');
+  const all=/\b(all|each|every|full|details?|breakdown)\b/.test(query);
+  let rows=[];
+  if(year&&!select('Year total',row=>row[1]===year).length)return 'The workbook covers 2020 through 2023.';
+  if(districts.length){
+    rows=select('District',r=>(!year||r[1]===year)&&districts.includes(r[3])&&(!divisions.length||divisions.includes(r[2])));
+    if(!year)rows.push(...select('District total, all years',r=>districts.includes(r[3])&&(!divisions.length||divisions.includes(r[2]))));
+  }else if(divisions.length){
+    rows=select(all?'District':'Division subtotal',r=>(!year||r[1]===year)&&divisions.includes(r[2]));
+    if(all)rows.push(...select('Division subtotal',r=>(!year||r[1]===year)&&divisions.includes(r[2])));
+    if(!year)rows.push(...select('Division total, all years',r=>divisions.includes(r[2])));
+  }else{
+    if(all)rows.push(...select('District',r=>!year||r[1]===year),...select('Division subtotal',r=>!year||r[1]===year));
+    rows.push(...select('Year total',r=>!year||r[1]===year));
+  }
+  const grand=!year&&!divisions.length&&!districts.length?'Grand total — '+select('Grand total')[0][4]+'\n':'';
+  return rows.length?'Workbook sales (RM)\n'+grand+describe(rows)+'\nSource: Raw Data, Sales column.':
+    'The workbook has no sales totals matching that division, district, and year.';
+}
+
 function chatReply(question) {
   const query=question.toLowerCase();
+  if(!/\b(quantity|quantities|units)\b/.test(query)&&(
+    /\b(workbook|division|district|sum of sales|sales amount|sales totals?|total sales)\b/.test(query)||
+    /\b(sales|revenue|rm)\b/.test(query)&&/\b(kuching|sri[\s-]+aman|20[0-9]{2})\b/.test(query)
+  ))return workbookSalesReply(query);
   if(/\b(kuching|sri[\s-]+aman)\b/i.test(query)||/\b(order quantity by city|city quantities)\b/i.test(query)){
     const rows=workbookCityQuantities;
     const describe=quantities=>sarawakCities.map((city,i)=>city+' '+integer(quantities[i])+' units').concat('combined '+integer(combinedCityQuantity(quantities))+' units').join(', ');
