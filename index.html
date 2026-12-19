@@ -19,6 +19,8 @@ main{max-width:1480px;width:100%;margin:auto;padding:28px 32px 48px;align-self:s
 .chat-log{display:grid;gap:8px;min-height:0;overflow:auto;padding:12px;overscroll-behavior:contain}.chat-log p{margin:0;padding:8px 10px;border-radius:10px;background:#eef5f1;font-size:.9rem;overflow-wrap:anywhere}.chat-log p[data-speaker="You"]{background:#d5eee3;justify-self:end;max-width:90%}
 .chat-prompts,.chat-form{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}.chat-prompts{flex-wrap:wrap}.chat-prompts button{font-size:.8rem;padding:.3rem .48rem}.chat-form input{flex:1;min-width:0;width:100%}
 body{padding-bottom:58px}
+
+.chat-menu{display:block;margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}.chat-menu button{color:var(--ink);border:1px solid #b8ccc3;background:white;font-size:.85rem;padding:.3rem .55rem}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#e0f0e8;color:var(--ink)}.chat-history{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.chat-history h3{font-size:1rem}.chat-history ol{padding-left:1.45rem;margin:.6rem 0 0}.chat-history li{padding:.45rem .2rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.chat-history time{display:block;font-size:.78rem;color:var(--muted)}.chat-history p{font-size:.85rem;margin-top:.45rem}.chat-history-status{padding:0 12px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -31,6 +33,13 @@ body{padding-bottom:58px}
 <div class="chat-widget">
   <section id="chat-panel" class="chat-panel" aria-labelledby="chat-title" hidden>
     <header class="chat-header"><h2 id="chat-title">Dashboard assistant</h2><button type="button" id="chat-close">Close</button></header>
+    <nav class="chat-menu" aria-label="Chat menu"><button type="button" id="question-history-toggle" aria-expanded="false" aria-controls="question-history">Question history</button></nav>
+    <p id="chat-history-status" class="chat-history-status" role="status" hidden></p>
+    <section id="question-history" class="chat-history" aria-labelledby="question-history-title" tabindex="0" hidden>
+      <h3 id="question-history-title">Saved questions</h3>
+      <p id="question-history-empty">Questions you send will appear here.</p>
+      <ol id="question-history-list" aria-label="Questions, newest first"></ol>
+    </section>
     <div id="chat-log" class="chat-log" role="log" aria-label="Conversation" tabindex="0">
       <p><strong>Assistant</strong><br>Ask about your filtered sales, low stock or how to use the dashboard. Replies use built-in rules.</p>
     </div>
@@ -423,15 +432,72 @@ function chatReply(question) {
   }
   return 'Try “Sales summary”, “Low stock”, “How do I record a sale?”, “How does forecasting work?” or “Export a report”.';
 }
+
+const questionHistoryKey='sbpms-chat-questions-v1';
+const questionTime=new Intl.DateTimeFormat('en-MY',{dateStyle:'medium',timeStyle:'short'});
+let unsavedQuestions=[];
+function showQuestionStorageStatus() {
+  const status=$('chat-history-status');
+  status.textContent='Some questions can only be kept until this page is closed or reloaded.';
+  status.hidden=false;
+}
+function recordQuestion(question) {
+  // Separate keys let simultaneous tabs append without overwriting each other's questions.
+  const entry={question,askedAt:new Date().toISOString()};
+  try {localStorage.setItem(questionHistoryKey+':'+id(),JSON.stringify(entry));}
+  catch {unsavedQuestions.push(entry);showQuestionStorageStatus();}
+}
+function renderQuestionHistory() {
+  const entries=[...unsavedQuestions];
+  try {
+    for(let i=0;i<localStorage.length;i++){
+      const name=localStorage.key(i);
+      if(!name?.startsWith(questionHistoryKey+':'))continue;
+      try {
+        const entry=JSON.parse(localStorage.getItem(name));
+        if(typeof entry?.question==='string'&&Number.isFinite(Date.parse(entry.askedAt)))entries.push(entry);
+      }catch{}
+    }
+  }catch{showQuestionStorageStatus();}
+  entries.sort((a,b)=>b.askedAt.localeCompare(a.askedAt));
+  const list=$('question-history-list');
+  list.replaceChildren(...entries.map(entry=>{
+    const item=document.createElement('li');
+    const date=document.createElement('time');
+    date.dateTime=entry.askedAt;
+    date.textContent=questionTime.format(new Date(entry.askedAt));
+    item.append(document.createTextNode(entry.question),date);
+    return item;
+  }));
+  $('question-history-empty').hidden=entries.length>0;
+}
+function showQuestionHistory(open) {
+  const toggle=$('question-history-toggle');
+  toggle.setAttribute('aria-expanded',String(open));
+  toggle.textContent=open?'Back to chat':'Question history';
+  $('question-history').hidden=!open;
+  for(const section of ['chat-log','chat-prompts','chat-form'])$(section).hidden=open;
+  if(open){renderQuestionHistory();$('question-history').focus();}
+  else toggle.focus();
+}
+$('question-history-toggle').addEventListener('click',()=>showQuestionHistory($('question-history').hidden));
+window.addEventListener('storage',event=>{
+  if((event.key===null||event.key.startsWith(questionHistoryKey+':'))&&!$('question-history').hidden)renderQuestionHistory();
+});
+
 function showChat(open,focusToggle=false) {
   $('chat-panel').hidden=!open;
   $('chat-toggle').setAttribute('aria-expanded',String(open));
-  if(open)$('chat-input').focus();
+  if(open) {
+    if($('question-history').hidden)$('chat-input').focus();
+    else {renderQuestionHistory();$('question-history').focus();}
+  }
   else if(focusToggle)$('chat-toggle').focus();
 }
 function sendChat(question) {
   const text=question.trim();
   if(!text)return;
+  recordQuestion(text);
   const log=$('chat-log');
   for(const [speaker,message] of [['You',text],['Assistant',chatReply(text)]]){
     const bubble=document.createElement('p');
