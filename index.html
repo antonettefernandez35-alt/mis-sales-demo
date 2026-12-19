@@ -43,7 +43,7 @@ label[hidden]{display:none}
       <ol id="question-history-list" aria-label="Questions, newest first"></ol>
     </section>
     <div id="chat-log" class="chat-log" role="log" aria-label="Conversation" tabindex="0">
-      <p><strong>Assistant</strong><br>Ask about your filtered sales, low stock or how to use the dashboard. Replies use built-in rules.</p>
+      <p><strong>Assistant</strong><br>Ask about your filtered sales, low stock or how to use the dashboard. Replies use built-in rules. This browser saves your conversation.</p>
     </div>
     <div class="chat-prompts" id="chat-prompts" aria-label="Suggested questions">
       <button type="button">Sales summary</button><button type="button">Order quantity by city</button><button type="button">Workbook sales totals</button><button type="button">Low stock</button><button type="button">Export a report</button>
@@ -528,17 +528,17 @@ const questionTime=new Intl.DateTimeFormat('en-MY',{dateStyle:'medium',timeStyle
 let unsavedQuestions=[];
 function showQuestionStorageStatus() {
   const status=$('chat-history-status');
-  status.textContent='Some questions can only be kept until this page is closed or reloaded.';
+  status.textContent='Some chat messages can only be kept until this page is closed or reloaded.';
   status.hidden=false;
 }
-function recordQuestion(question) {
+function recordQuestion(question,reply,contextQuestion) {
   // Separate keys let simultaneous tabs append without overwriting each other's questions.
-  const entry={question,askedAt:new Date().toISOString()};
+  const entry={question,reply,contextQuestion,askedAt:new Date().toISOString()};
   try {localStorage.setItem(questionHistoryKey+':'+id(),JSON.stringify(entry));}
   catch {unsavedQuestions.push(entry);showQuestionStorageStatus();}
   if(page==='Question history')renderQuestionHistory('system-history');
 }
-function renderQuestionHistory(prefix='question-history') {
+function readChatEntries() {
   const entries=[...unsavedQuestions];
   try {
     for(let i=0;i<localStorage.length;i++){
@@ -550,7 +550,10 @@ function renderQuestionHistory(prefix='question-history') {
       }catch{}
     }
   }catch{showQuestionStorageStatus();}
-  entries.sort((a,b)=>b.askedAt.localeCompare(a.askedAt));
+  return entries.sort((a,b)=>b.askedAt.localeCompare(a.askedAt));
+}
+function renderQuestionHistory(prefix='question-history') {
+  const entries=readChatEntries();
   const list=$(prefix+'-list');
   list.replaceChildren(...entries.map(entry=>{
     const item=document.createElement('li');
@@ -574,12 +577,13 @@ function showQuestionHistory(open) {
   $('question-history').hidden=!open;
   for(const section of ['chat-log','chat-prompts','chat-form'])$(section).hidden=open;
   if(open){renderQuestionHistory();$('question-history').focus();}
-  else toggle.focus();
+  else {restoreConversation();toggle.focus();}
 }
 $('question-history-toggle').addEventListener('click',()=>showQuestionHistory($('question-history').hidden));
 window.addEventListener('storage',event=>{
   if(event.key!==null&&!event.key.startsWith(questionHistoryKey+':'))return;
   if(!$('question-history').hidden)renderQuestionHistory();
+  else if(!$('chat-panel').hidden)restoreConversation();
   if(page==='Question history')renderQuestionHistory('system-history');
 });
 
@@ -587,26 +591,60 @@ function showChat(open,focusToggle=false) {
   $('chat-panel').hidden=!open;
   $('chat-toggle').setAttribute('aria-expanded',String(open));
   if(open) {
-    if($('question-history').hidden)$('chat-input').focus();
+    if($('question-history').hidden){
+      restoreConversation();
+      $('chat-input').focus();
+    }
     else {renderQuestionHistory();$('question-history').focus();}
   }
   else if(focusToggle)$('chat-toggle').focus();
 }
+
+function appendChatBubble(speaker,message) {
+  const bubble=document.createElement('p');
+  const label=document.createElement('strong');
+  bubble.dataset.speaker=speaker;
+  label.textContent=speaker;
+  bubble.append(label,document.createElement('br'),document.createTextNode(message));
+  $('chat-log').append(bubble);
+}
+function restoreConversation() {
+  const log=$('chat-log');
+  while(log.children.length>1)log.lastElementChild.remove();
+  const entries=readChatEntries().reverse();
+  if(entries.some(entry=>typeof entry.reply!=='string')){
+    appendChatBubble('History','Earlier questions were saved before replies could be recorded.');
+  }
+  for(const entry of entries){
+    appendChatBubble('You',entry.question);
+    if(typeof entry.reply==='string')appendChatBubble('Assistant',entry.reply);
+  }
+  log.scrollTop=log.scrollHeight;
+}
+function followUpQuestion(question,previous) {
+  if(!previous)return question;
+  const prior=previous.contextQuestion||previous.question;
+  const year=question.match(/^(?:(?:what|how) about\s+|(?:for|in)\s+)?(20\d{2})[?.!]*$/i)?.[1];
+  const grand=/^(?:(?:and|what is)\s+)?(?:the\s+)?(?:combined\s+)?grand total[?.!]*$/i.test(question);
+  const workbook=/^Workbook sales \(RM\)/.test(previous.reply??'');
+  const city=/^Combined grand total:/i.test(previous.reply??'');
+  if(year&&workbook)return prior.replace(/\b20\d{2}\b/g,'').trim()+' '+year;
+  if(grand&&workbook)return 'Workbook sales totals';
+  if(grand&&city)return 'Order quantity by city';
+  return question;
+}
 function sendChat(question) {
   const text=question.trim();
   if(!text)return;
-  recordQuestion(text);
-  const log=$('chat-log');
-  for(const [speaker,message] of [['You',text],['Assistant',chatReply(text)]]){
-    const bubble=document.createElement('p');
-    const label=document.createElement('strong');
-    bubble.dataset.speaker=speaker;
-    label.textContent=speaker;
-    bubble.append(label,document.createElement('br'),document.createTextNode(message));
-    log.append(bubble);
-  }
+  const latest=readChatEntries()[0];
+  const contextQuestion=followUpQuestion(text,latest);
+  const reply=chatReply(contextQuestion);
+  recordQuestion(text,reply,contextQuestion);
+  appendChatBubble('You',text);
+  appendChatBubble('Assistant',reply);
   $('chat-input').value='';
   $('chat-input').focus();
+  const log=$('chat-log');
   log.scrollTop=log.scrollHeight;
 }
 $('chat-toggle').addEventListener('click',()=>showChat($('chat-panel').hidden,true));
