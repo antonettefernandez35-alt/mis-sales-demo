@@ -20,7 +20,7 @@ main{max-width:1480px;width:100%;margin:auto;padding:28px 32px 48px;align-self:s
 .chat-prompts,.chat-form{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}.chat-prompts{flex-wrap:wrap}.chat-prompts button{font-size:.8rem;padding:.3rem .48rem}.chat-form input{flex:1;min-width:0;width:100%}
 body{padding-bottom:58px}
 
-.chat-menu{display:block;margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}.chat-menu button{color:var(--ink);border:1px solid #b8ccc3;background:white;font-size:.85rem;padding:.3rem .55rem}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#e0f0e8;color:var(--ink)}.chat-history{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.chat-history h3{font-size:1rem}.chat-history ol{padding-left:1.45rem;margin:.6rem 0 0}.chat-history li{padding:.45rem .2rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.chat-history time{display:block;font-size:.78rem;color:var(--muted)}.chat-history p{font-size:.85rem;margin-top:.45rem}.chat-history-status{padding:0 12px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.chat-menu{display:block;margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}.chat-menu button{color:var(--ink);border:1px solid #b8ccc3;background:white;font-size:.85rem;padding:.3rem .55rem}.chat-menu button+button{margin-left:6px}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#e0f0e8;color:var(--ink)}.chat-history{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.chat-history h3{font-size:1rem}.chat-history ol{padding-left:1.45rem;margin:.6rem 0 0}.chat-history li{padding:.45rem .2rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.chat-history time{display:block;font-size:.78rem;color:var(--muted)}.chat-history p{font-size:.85rem;margin-top:.45rem}.chat-history-status{padding:0 12px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
 .system-history-list li{padding:.6rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.system-history-list time{display:block;color:var(--muted);font-size:.85rem}.system-history-list:empty{display:none}
 label[hidden]{display:none}
 </style>
@@ -35,7 +35,7 @@ label[hidden]{display:none}
 <div class="chat-widget">
   <section id="chat-panel" class="chat-panel" aria-labelledby="chat-title" hidden>
     <header class="chat-header"><h2 id="chat-title">Dashboard assistant</h2><button type="button" id="chat-close">Close</button></header>
-    <nav class="chat-menu" aria-label="Chat menu"><button type="button" id="question-history-toggle" aria-expanded="false" aria-controls="question-history">Question history</button></nav>
+    <nav class="chat-menu" aria-label="Chat menu"><button type="button" id="question-history-toggle" aria-expanded="false" aria-controls="question-history">Question history</button><button type="button" id="chat-clear" title="Start a fresh chat and keep saved questions">Clear chat</button></nav>
     <p id="chat-history-status" class="chat-history-status" role="status" hidden></p>
     <section id="question-history" class="chat-history" aria-labelledby="question-history-title" tabindex="0" hidden>
       <h3 id="question-history-title">Saved questions</h3>
@@ -526,6 +526,8 @@ function chatReply(question) {
 const questionHistoryKey='sbpms-chat-questions-v1';
 const questionTime=new Intl.DateTimeFormat('en-MY',{dateStyle:'medium',timeStyle:'short'});
 let unsavedQuestions=[];
+const chatClearKey='sbpms-chat-cleared-at-v1';
+let chatClearedAt=0;
 function showQuestionStorageStatus() {
   const status=$('chat-history-status');
   status.textContent='Some chat messages can only be kept until this page is closed or reloaded.';
@@ -581,6 +583,10 @@ function showQuestionHistory(open) {
 }
 $('question-history-toggle').addEventListener('click',()=>showQuestionHistory($('question-history').hidden));
 window.addEventListener('storage',event=>{
+  if(event.key===chatClearKey){
+    if(!$('chat-panel').hidden&&$('question-history').hidden)restoreConversation();
+    return;
+  }
   if(event.key!==null&&!event.key.startsWith(questionHistoryKey+':'))return;
   if(!$('question-history').hidden)renderQuestionHistory();
   else if(!$('chat-panel').hidden)restoreConversation();
@@ -608,10 +614,24 @@ function appendChatBubble(speaker,message) {
   bubble.append(label,document.createElement('br'),document.createTextNode(message));
   $('chat-log').append(bubble);
 }
+function currentChatEntries() {
+  let cutoff=chatClearedAt;
+  try {cutoff=Math.max(cutoff,Number(localStorage.getItem(chatClearKey))||0);}catch{}
+  return readChatEntries().filter(entry=>Date.parse(entry.askedAt)>cutoff);
+}
+$('chat-clear').addEventListener('click',()=>{
+  chatClearedAt=Date.now();
+  try {localStorage.setItem(chatClearKey,String(chatClearedAt));}
+  catch {showQuestionStorageStatus();}
+  if(!$('question-history').hidden)showQuestionHistory(false);
+  else restoreConversation();
+  appendChatBubble('Assistant','Chat cleared. Your questions are still in Question History.');
+  $('chat-input').focus();
+});
 function restoreConversation() {
   const log=$('chat-log');
   while(log.children.length>1)log.lastElementChild.remove();
-  const entries=readChatEntries().reverse();
+  const entries=currentChatEntries().reverse();
   if(entries.some(entry=>typeof entry.reply!=='string')){
     appendChatBubble('History','Earlier questions were saved before replies could be recorded.');
   }
@@ -636,7 +656,7 @@ function followUpQuestion(question,previous) {
 function sendChat(question) {
   const text=question.trim();
   if(!text)return;
-  const latest=readChatEntries()[0];
+  const latest=currentChatEntries()[0];
   const contextQuestion=followUpQuestion(text,latest);
   const reply=chatReply(contextQuestion);
   recordQuestion(text,reply,contextQuestion);
