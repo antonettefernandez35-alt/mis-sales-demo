@@ -267,7 +267,7 @@ function exportReport(type) {
   notice('CSV download started.');
 }
 function render(message='') {
-  $('nav').innerHTML=Object.keys(views).map(name=>'<button type="button" data-action="page:'+name+'"'+(name===page?' aria-current="page"':'')+'>'+(name==='Question history'?'MENU':name)+'</button>').join('');
+  $('nav').innerHTML=Object.keys(views).map(name=>'<button type="button" data-action="page:'+name+'"'+(name===page?' aria-current="page"':'')+'>'+(name==='Question history'?'Question History':name)+'</button>').join('');
   $('title').textContent=views[page][0];$('subtitle').textContent=views[page][1];
   $('actions').innerHTML=page==='Products'?button('Add product','product','primary'):
     ['Sales','Dashboard'].includes(page)?button('Record sale','sale','primary'):'';
