@@ -11,6 +11,14 @@
 main{max-width:1480px;width:100%;margin:auto;padding:28px 32px 48px;align-self:start}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.8rem,4vw,2.8rem);letter-spacing:-.045em;line-height:1.1}h2{font-size:1.22rem;letter-spacing:-.015em}p+ p{margin-top:.65rem}.eyebrow{text-transform:uppercase;font-weight:750;letter-spacing:.1em;color:var(--teal);font-size:.75rem;margin-bottom:.6rem}.muted,small{color:var(--muted)}.header,.row,.filters{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.header{justify-content:space-between;margin-bottom:18px}.header p{margin-top:7px}.filters{background:white;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:16px;align-items:end}.filters label,form label{display:grid;gap:4px;font-size:.9rem;font-weight:650}.grid{display:grid;gap:14px;margin:14px 0}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.charts{grid-template-columns:1.55fr 1fr}.panel,.kpi{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}.kpi strong{display:block;font-size:clamp(1.05rem,2vw,1.65rem);letter-spacing:-.035em;margin:.18rem 0}.kpi:first-child{background:#174c3e;color:white}.kpi:first-child small{color:#d0e9e0}.panel h2{margin-bottom:.35rem}.panel+.panel{margin-top:14px}.grid .panel{margin:0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.92rem}th,td{text-align:left;padding:.66rem .55rem;border-bottom:1px solid var(--line)}th{color:var(--muted);background:#f4f8f6}td button{font-size:.86rem;padding:.32rem .55rem}tr:last-child td{border-bottom:0}tfoot{font-weight:bold}.pill{display:inline-block;background:#e0f3eb;color:#19594b;border-radius:30px;padding:.22rem .58rem;font-size:.83rem;font-weight:650}.warn{background:#fff0d1;color:#804800}.bad{background:#fbe4df;color:#963e2f}.bars{display:grid;gap:.9rem;margin-top:18px}.barhead{display:flex;justify-content:space-between;gap:12px;font-size:.9rem}.track{height:8px;border-radius:100px;background:#e5efeb;overflow:hidden;margin-top:4px}.track>i{display:block;height:100%;background:var(--teal);border-radius:inherit}.chart{width:100%;display:block;margin-top:8px;overflow:visible}.chart text{fill:var(--muted);font-size:12px}.chart circle:hover,.chart circle:focus{stroke:#cf8e15;stroke-width:4}.legend{font-size:.85rem;color:var(--muted);display:flex;gap:14px}.legend b{color:var(--teal)}.legend em{color:#9a5e16;font-style:normal}.spacer{margin-top:12px}.notice{background:#e4f3ed;color:#185243;padding:10px 14px;border-radius:8px;margin:0 0 12px}.notice:empty{display:none}dialog{width:min(560px,calc(100% - 24px));border:1px solid var(--line);border-radius:14px;padding:22px;color:inherit}dialog::backdrop{background:#102e2a90}form .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}form input,form select{width:100%;min-width:0}.error{color:#922f27;margin-bottom:8px}.error:empty{display:none}input[type=range]{width:100%;accent-color:var(--teal)}.range-labels{display:flex;justify-content:space-between;color:var(--muted)}.stats{display:grid;gap:.65rem}.stats div{display:flex;justify-content:space-between;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--line)}details{margin-top:12px}summary{cursor:pointer;font-weight:650}
 @media(max-width:1000px){main{padding:22px}.shell{grid-template-columns:175px minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.charts{grid-template-columns:1fr}}
 @media(max-width:680px){.shell{display:block}aside{padding:15px}nav{display:flex;flex-wrap:wrap;margin-top:12px;gap:2px}nav button{padding:.35rem .55rem;font-size:.9rem}main{padding:16px}.panel,.kpi{padding:13px}.filters{padding:10px}.filters select{max-width:100%}}
+
+.chat-widget{position:fixed;z-index:20;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));display:grid;justify-items:end;gap:10px}
+.chat-widget [hidden]{display:none}.chat-toggle{box-shadow:0 4px 16px #102e2a38;border-radius:100px}
+.chat-panel{width:min(360px,calc(100vw - 28px));max-height:min(530px,calc(100dvh - 82px));display:flex;flex-direction:column;background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 10px 34px #102e2a38}
+.chat-header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#174c3e;color:white}.chat-header button{background:transparent;color:white;border-color:#95b8a9;font-size:.85rem;padding:.25rem .5rem}
+.chat-log{display:grid;gap:8px;min-height:0;overflow:auto;padding:12px;overscroll-behavior:contain}.chat-log p{margin:0;padding:8px 10px;border-radius:10px;background:#eef5f1;font-size:.9rem;overflow-wrap:anywhere}.chat-log p[data-speaker="You"]{background:#d5eee3;justify-self:end;max-width:90%}
+.chat-prompts,.chat-form{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}.chat-prompts{flex-wrap:wrap}.chat-prompts button{font-size:.8rem;padding:.3rem .48rem}.chat-form input{flex:1;min-width:0;width:100%}
+body{padding-bottom:58px}
 </style>
 </head>
 <body>
@@ -19,6 +27,20 @@ main{max-width:1480px;width:100%;margin:auto;padding:28px 32px 48px;align-self:s
 <main><header class="header"><div><div class="eyebrow">Malaysia · 2025–2026 sample data</div><h1 id="title"></h1><p id="subtitle" class="muted"></p></div><div id="actions" class="row"></div></header><div id="notice" role="status" class="notice"></div><section id="filters" class="filters" aria-label="Report filters" hidden></section><div id="view"></div></main>
 </div>
 <dialog id="editor" aria-labelledby="editor-title"><form id="form"><h2 id="editor-title"></h2><div id="fields" class="fields"></div><p id="error" class="error" role="alert"></p><div class="row"><button class="primary" id="save">Save</button><button type="button" id="cancel">Cancel</button></div></form></dialog>
+
+<div class="chat-widget">
+  <section id="chat-panel" class="chat-panel" aria-labelledby="chat-title" hidden>
+    <header class="chat-header"><h2 id="chat-title">Dashboard assistant</h2><button type="button" id="chat-close">Close</button></header>
+    <div id="chat-log" class="chat-log" role="log" aria-label="Conversation" tabindex="0">
+      <p><strong>Assistant</strong><br>Ask about your filtered sales, low stock or how to use the dashboard. Replies use built-in rules.</p>
+    </div>
+    <div class="chat-prompts" id="chat-prompts" aria-label="Suggested questions">
+      <button type="button">Sales summary</button><button type="button">Low stock</button><button type="button">Export a report</button>
+    </div>
+    <form id="chat-form" class="chat-form"><input id="chat-input" aria-label="Your message" placeholder="Ask a question" required maxlength="240" autocomplete="off"><button type="submit" class="primary">Send</button></form>
+  </section>
+  <button type="button" id="chat-toggle" class="primary chat-toggle" aria-expanded="false" aria-controls="chat-panel">Chat</button>
+</div>
 <noscript>Enable JavaScript to use this app.</noscript>
 <script>
 
@@ -371,6 +393,69 @@ window.addEventListener('storage',event=>{
     if(Array.isArray(next.products)&&Array.isArray(next.sales)){data=next;render('Records refreshed from another tab.');}
   }catch{}
 });
+
+function chatReply(question) {
+  const query=question.toLowerCase();
+  if(/\b(export|reports?|csv|download|laporan|muat turun)\b/.test(query))
+    return 'Open Reports and choose Monthly performance CSV, Sales transactions CSV or Inventory CSV. The sales and monthly downloads use the current filters. The inventory export includes all products.';
+  if(/\b(forecast|scenario|prediction|ramalan)\b/.test(query))
+    return 'Open Forecast and adjust Sales volume change or Unit cost change. The projected results use your current filters, with selling prices and product mix held constant.';
+  if(/\b(low stock|reorder|out of stock|stok rendah)\b/.test(query)) {
+    const low=data.products.filter(p=>onHand(p)<=p.reorder).sort((a,b)=>onHand(a)-onHand(b));
+    if(!low.length)return 'All products are above their reorder levels.';
+    const shown=low.slice(0,4).map(p=>p.name+' ('+integer(onHand(p))+' left)');
+    return integer(low.length)+' products are at or below reorder level. '+shown.join(', ')+(low.length>shown.length?', plus '+(low.length-shown.length)+' more':'')+'. Open Inventory for the full list.';
+  }
+  if(/\b(stock|inventory|restock|stok|inventori)\b/.test(query))
+    return 'Open Inventory and choose Adjust stock next to a product. Enter the new quantity on hand and its reorder level.';
+  if(/\b(record|add|edit|delete|remove|create|tambah|ubah|padam)\b/.test(query)) {
+    if(/\b(products?|skus?|produk)\b/.test(query))
+      return 'Open Products to add or edit a product. A product can be deleted after its associated sales transactions have been removed.';
+    if(/\b(sales?|transactions?|jualan)\b/.test(query))
+      return 'Open Sales to record, edit or delete a transaction. Sale changes automatically update stock. Use the filters to find older transactions.';
+  }
+  if(/\b(filters?|quarters?|dates?|tapis)\b/.test(query))
+    return 'Use the Year, Category, Period and Region filters above the dashboard. They also apply to Sales, Analytics, Forecast and sales reports. Reset filters returns to the default view.';
+  if(/\b(sales?|revenue|results?|profit|margin|units|summary|jualan|hasil|untung)\b/.test(query)) {
+    const t=totals(selected());
+    if(!t.count)return 'There are no sales transactions for '+scope()+'.';
+    return scope()+' — Revenue '+money(t.revenue)+', gross profit '+money(t.profit)+' ('+percent(margin(t))+' margin), and '+integer(t.qty)+' units sold across '+integer(t.count)+' transactions.';
+  }
+  return 'Try “Sales summary”, “Low stock”, “How do I record a sale?”, “How does forecasting work?” or “Export a report”.';
+}
+function showChat(open,focusToggle=false) {
+  $('chat-panel').hidden=!open;
+  $('chat-toggle').setAttribute('aria-expanded',String(open));
+  if(open)$('chat-input').focus();
+  else if(focusToggle)$('chat-toggle').focus();
+}
+function sendChat(question) {
+  const text=question.trim();
+  if(!text)return;
+  const log=$('chat-log');
+  for(const [speaker,message] of [['You',text],['Assistant',chatReply(text)]]){
+    const bubble=document.createElement('p');
+    const label=document.createElement('strong');
+    bubble.dataset.speaker=speaker;
+    label.textContent=speaker;
+    bubble.append(label,document.createElement('br'),document.createTextNode(message));
+    log.append(bubble);
+  }
+  $('chat-input').value='';
+  $('chat-input').focus();
+  log.scrollTop=log.scrollHeight;
+}
+$('chat-toggle').addEventListener('click',()=>showChat($('chat-panel').hidden,true));
+$('chat-close').addEventListener('click',()=>showChat(false,true));
+$('chat-panel').addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();showChat(false,true);}
+});
+$('chat-form').addEventListener('submit',event=>{event.preventDefault();sendChat($('chat-input').value);});
+$('chat-prompts').addEventListener('click',event=>{
+  const prompt=event.target.closest('button');
+  if(prompt)sendChat(prompt.textContent);
+});
+
 render();
 </script>
 </body>
