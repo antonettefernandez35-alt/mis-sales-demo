@@ -453,13 +453,15 @@ window.addEventListener('storage',event=>{
   }catch{}
 });
 
+const workbookCityQuantities=[{"year":"2020","quantities":[12641,313]},{"year":"2021","quantities":[12632,470]},{"year":"2022","quantities":[11804,693]},{"year":"2023","quantities":[14346,486]}];
 function chatReply(question) {
   const query=question.toLowerCase();
   if(/\b(kuching|sri[\s-]+aman)\b/i.test(query)||/\b(order quantity by city|city quantities)\b/i.test(query)){
-    const rows=yearlyCityQuantities();
+    const rows=workbookCityQuantities;
     const describe=quantities=>sarawakCities.map((city,i)=>city+' '+integer(quantities[i])+' units').concat('combined '+integer(combinedCityQuantity(quantities))+' units').join(', ');
     const comparison=rows.map(({year,quantities})=>year+' — '+describe(quantities)).join('. ');
-    return comparison+'. Grand total — '+describe(grandCityQuantities(rows))+'. The sample city split is illustrative.';
+    const grand=grandCityQuantities(rows);
+    return 'Combined grand total: '+integer(combinedCityQuantity(grand))+' units. '+comparison+'. City grand totals — '+describe(grand)+'. Source: sales workbook, Raw Data sheet, grouped by Division.';
   }
   if(/\b(export|reports?|csv|download|laporan|muat turun)\b/.test(query))
     return 'Open Reports and choose Monthly performance CSV, Sales transactions CSV or Inventory CSV. The sales and monthly downloads use the current filters. The inventory export includes all products.';
