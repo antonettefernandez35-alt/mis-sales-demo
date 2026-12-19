@@ -22,6 +22,7 @@ body{padding-bottom:58px}
 
 .chat-menu{display:block;margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}.chat-menu button{color:var(--ink);border:1px solid #b8ccc3;background:white;font-size:.85rem;padding:.3rem .55rem}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#e0f0e8;color:var(--ink)}.chat-history{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.chat-history h3{font-size:1rem}.chat-history ol{padding-left:1.45rem;margin:.6rem 0 0}.chat-history li{padding:.45rem .2rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.chat-history time{display:block;font-size:.78rem;color:var(--muted)}.chat-history p{font-size:.85rem;margin-top:.45rem}.chat-history-status{padding:0 12px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
 .system-history-list li{padding:.6rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.system-history-list time{display:block;color:var(--muted);font-size:.85rem}.system-history-list:empty{display:none}
+label[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -45,7 +46,7 @@ body{padding-bottom:58px}
       <p><strong>Assistant</strong><br>Ask about your filtered sales, low stock or how to use the dashboard. Replies use built-in rules.</p>
     </div>
     <div class="chat-prompts" id="chat-prompts" aria-label="Suggested questions">
-      <button type="button">Sales summary</button><button type="button">Low stock</button><button type="button">Export a report</button>
+      <button type="button">Sales summary</button><button type="button">Order quantity by city</button><button type="button">Low stock</button><button type="button">Export a report</button>
     </div>
     <form id="chat-form" class="chat-form"><input id="chat-input" aria-label="Your message" placeholder="Ask a question" required maxlength="240" autocomplete="off"><button type="submit" class="primary">Send</button></form>
   </section>
@@ -57,6 +58,7 @@ body{padding-bottom:58px}
 'use strict';
 const $ = id => document.getElementById(id);
 const categories = ['Electronics','Furniture','Office Supplies'];
+const sarawakCities=['Kuching','Sri Aman'];
 const regions = ['Klang Valley','Penang','Johor','Sabah','Sarawak'];
 const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const targets = {'2025':[19000,9000,3500],'2026':[22500,10500,4200]};
@@ -85,11 +87,14 @@ const seed = () => {
     ['OS-101','A4 Paper Carton',2,108,76,62],['OS-102','Desk Organiser',2,45,23,0],['OS-103','Presentation Kit',2,89,49,30]
   ].map(([sku,name,cat,price,cost,onHand],i)=>({id:'p'+i,sku,name,category:categories[cat],price:price*100,cost:cost*100,stockBase:onHand,reorder:cat===2?20:10}));
   const sales=[];
+  let sarawakSampleIndex=0;
   const seasonal=[78,83,99,95,88,110,95,102,111,107,132,149];
   for(const year of [2025,2026]) for(let month=0;month<12;month++) products.forEach((p,i)=>{
     const qty=Math.round((6+(i*13+month*7)%16)*seasonal[month]*(year===2026?1.16:1)/100);
     const date=year+'-'+String(month+1).padStart(2,'0')+'-'+String(5+i*2).padStart(2,'0');
-    sales.push({id:'s'+sales.length,product:p.id,name:p.name,sku:p.sku,category:p.category,date,qty,price:p.price,cost:p.cost,region:regions[(month+i+year)%regions.length]});
+    const region=regions[(month+i+year)%regions.length];
+    const city=region==='Sarawak'?sarawakCities[sarawakSampleIndex++%sarawakCities.length]:'';
+    sales.push({id:'s'+sales.length,product:p.id,name:p.name,sku:p.sku,category:p.category,date,qty,price:p.price,cost:p.cost,region,city});
     p.stockBase+=qty;
   });
   return {products,sales};
@@ -99,6 +104,15 @@ try {
   const saved=localStorage.getItem(key);
   data=saved?JSON.parse(saved):seed();
   if(!Array.isArray(data?.products)||!Array.isArray(data?.sales)) throw Error('Invalid storage');
+  if(saved){
+    const originals=new Map(seed().sales.filter(s=>s.city).map(s=>[s.id,s]));
+    const fields=['product','name','sku','category','date','qty','price','cost','region'];
+    for(const sale of data.sales){
+      if(Object.hasOwn(sale,'city'))continue;
+      const original=originals.get(sale.id);
+      sale.city=original&&fields.every(field=>sale[field]===original[field])?original.city:'';
+    }
+  }
   localStorage.setItem(key,JSON.stringify(data));
 } catch { data=data?.products&&Array.isArray(data.sales)?data:seed();storage=false; }
 const write = next => {
@@ -157,6 +171,23 @@ const chart = points => {
   return '<svg class="chart" viewBox="0 0 630 211" role="group" aria-label="Monthly revenue and gross profit line chart">'+rules+series('revenue','#167b68','revenue')+series('profit','#af701f','gross profit')+labels+'</svg><div class="legend"><b>● Revenue</b><em>● Gross profit</em></div>';
 };
 const scope = () => [year||'All years',period==='0'?'All months':'Q'+period,category||'All categories',region||'All regions'].join(' · ');
+
+function yearlyCityQuantities() {
+  return years().slice().reverse().map(year=>({
+    year,
+    quantities:sarawakCities.map(city=>data.sales.reduce((sum,s)=>
+      sum+(s.region==='Sarawak'&&s.city===city&&s.date.startsWith(year+'-')?s.qty:0),0))
+  }));
+}
+function cityQuantityReport() {
+  const rows=yearlyCityQuantities().map(({year,quantities})=>[year,...quantities.map(integer)]);
+  const unassigned=data.sales.reduce((sum,s)=>sum+(s.region==='Sarawak'&&!sarawakCities.includes(s.city)?s.qty:0),0);
+  return panel('Order quantity by city and year',
+    '<p class="muted">All available years. The sample city split is illustrative. Only sales with a named city are included.</p>'+
+    table(['Year',...sarawakCities],rows)+
+    '<p class="muted">'+integer(unassigned)+' Sarawak units have no city assigned.</p>');
+}
+
 function dashboard(rows,t) {
   const points=monthly(rows), cats=group(rows,categories,s=>s.category).filter(c=>!category||c.label===category);
   const target=region?0:(year?[year]:years()).reduce((sum,y)=>sum+(targets[y]?.reduce((m,v,i)=>m+(!category||categories[i]===category?v:0),0)||0),0)*monthList().length*100;
@@ -166,6 +197,7 @@ function dashboard(rows,t) {
   const alerts=data.products.filter(p=>(!category||p.category===category)&&onHand(p)<=p.reorder).length;
   return '<div class="grid kpis">'+kpi('Total revenue',money(t.revenue),'Cost of goods '+money(t.cost))+kpi('Gross profit',money(t.profit),percent(margin(t))+' gross margin')+kpi('Units sold',integer(t.qty),integer(t.count)+' transactions')+kpi('Sales target achieved',target?percent(t.revenue/target*100):'—',target?'Target '+money(target):'Target unavailable for this scope')+'</div>'
     +'<div class="grid charts">'+panel('Monthly business performance','<small>'+esc(scope())+'</small>'+chart(points))+panel('Revenue by category',bars(cats))+'</div>'
+    +cityQuantityReport()
     +panel('Business insights','<p>'+(best.revenue?'Best sales month was <strong>'+labelMonth(best.label)+'</strong> with <strong>'+money(best.revenue)+'</strong> in revenue.':'No revenue in the selected scope.')+'</p>'
     +(lead?.revenue?'<p><strong>'+esc(lead.label)+'</strong> led by revenue. <strong>'+esc(profit.label)+'</strong> had the highest category margin at '+percent(margin(profit))+'.</p>':'')
     +'<p>'+alerts+' products are at or below their reorder levels in the selected categories. '+button('Review inventory','page:Inventory')+'</p>')
@@ -192,8 +224,8 @@ function catalogue(inventory) {
 }
 function saleRegister(rows) {
   return panel('Transactions','<p class="muted">'+integer(rows.length)+' records · '+esc(scope())+'</p>'+table(
-    ['Date','Product','Category','Region','Units','Unit price','Revenue','Gross profit','Actions'],
-    sortSales(rows).map(s=>[s.date,esc(s.name),esc(s.category),esc(s.region),integer(s.qty),money(s.price),money(s.qty*s.price),
+    ['Date','Product','Category','Region','City','Units','Unit price','Revenue','Gross profit','Actions'],
+    sortSales(rows).map(s=>[s.date,esc(s.name),esc(s.category),esc(s.region),esc(s.city||'—'),integer(s.qty),money(s.price),money(s.qty*s.price),
       money(s.qty*(s.price-s.cost)),button('Edit','sale:'+s.id)+' '+button('Delete','delete-sale:'+s.id,'danger')])
   ));
 }
@@ -254,8 +286,8 @@ function exportReport(type) {
   const summary = p=>[p.label,decimal(p.revenue),decimal(p.cost),decimal(p.profit),margin(p)?.toFixed(2)??'',p.qty,p.count];
   const records={
     monthly:()=>[['Month','Revenue (RM)','Cost (RM)','Gross profit (RM)','Gross margin (%)','Units','Transactions'],...monthly(rows).map(summary),summary({...t,label:'Total'})],
-    sales:()=>[['Transaction ID','Date','SKU','Product','Category','Region','Units','Unit price (RM)','Unit cost (RM)','Revenue (RM)','Gross profit (RM)'],
-      ...sortSales(rows).map(s=>[s.id,s.date,s.sku,s.name,s.category,s.region,s.qty,decimal(s.price),decimal(s.cost),decimal(s.price*s.qty),decimal((s.price-s.cost)*s.qty)])],
+    sales:()=>[['Transaction ID','Date','SKU','Product','Category','Region','City','Units','Unit price (RM)','Unit cost (RM)','Revenue (RM)','Gross profit (RM)'],
+      ...sortSales(rows).map(s=>[s.id,s.date,s.sku,s.name,s.category,s.region,s.city??'',s.qty,decimal(s.price),decimal(s.cost),decimal(s.price*s.qty),decimal((s.price-s.cost)*s.qty)])],
     inventory:()=>[['SKU','Product','Category','On hand','Reorder level','Unit cost (RM)','Stock value (RM)'],
       ...data.products.map(p=>[p.sku,p.name,p.category,onHand(p),p.reorder,decimal(p.cost),decimal(onHand(p)*p.cost)])]
   }[type]();
@@ -313,8 +345,17 @@ function startEditor(kind,recordId) {
     $('fields').innerHTML=choose('sale-product','Product',data.products.map(item=>[item.id,item.sku+' · '+item.name]),current.id)+
       field('date','Sale date',s?.date??malaysiaToday(),'date','min="2000-01-01" max="2099-12-31"')+
       choose('sale-region','Region',regions.map(r=>[r,r]),s?.region??(region||regions[0]))+
+      choose('sale-city','Sarawak city',[['','Unassigned'],...sarawakCities.map(c=>[c,c])],s?.city??'')+
       quantity('qty','Units',s?.qty??1,1)+currency('price','Unit selling price (RM)',s?.price??current.price)+
       currency('cost','Unit cost (RM)',s?.cost??current.cost)+'<small id="available"></small>';
+    const saleRegion=$('sale-region');
+    const saleCity=$('sale-city');
+    const showCity=()=>{
+      saleCity.disabled=saleRegion.value!=='Sarawak';
+      saleCity.closest('label').hidden=saleCity.disabled;
+    };
+    saleRegion.addEventListener('change',showCity);
+    showCity();
     const saleProduct=$('sale-product');
     const updateStock=()=>{$('available').textContent='Available units: '+integer(product(saleProduct.value).stockBase-used(saleProduct.value,s?.id));};
     saleProduct.addEventListener('change',()=>{
@@ -361,7 +402,7 @@ $('form').addEventListener('submit',event=>{
     if(qty>available)return fail('Only '+integer(available)+' units are available for this sale.');
     const snapshot=prior?.product===p.id?prior:p;
     const sale={id:recordId??id(),product:p.id,name:snapshot.name,sku:snapshot.sku,category:snapshot.category,
-      date:get('date'),region:get('sale-region'),qty,price:cents('price'),cost:cents('cost')};
+      date:get('date'),region:get('sale-region'),city:get('sale-region')==='Sarawak'?get('sale-city'):'',qty,price:cents('price'),cost:cents('cost')};
     write({...data,sales:upsert(data.sales,sale)});
     message=selected().some(s=>s.id===sale.id)?'Sale saved and stock updated.':'Sale saved and stock updated. The sale is outside the current filters.';
   }else if(kind==='delete-product'){
@@ -409,6 +450,11 @@ window.addEventListener('storage',event=>{
 
 function chatReply(question) {
   const query=question.toLowerCase();
+  if(/\b(kuching|sri[\s-]+aman)\b/i.test(query)||/\b(order quantity by city|city quantities)\b/i.test(query)){
+    const comparison=yearlyCityQuantities().map(({year,quantities})=>
+      year+' — '+sarawakCities.map((city,i)=>city+' '+integer(quantities[i])+' units').join(', ')).join('. ');
+    return comparison+'. Illustrative city assignments are used in the sample sales. See Order quantity by city and year on the dashboard.';
+  }
   if(/\b(export|reports?|csv|download|laporan|muat turun)\b/.test(query))
     return 'Open Reports and choose Monthly performance CSV, Sales transactions CSV or Inventory CSV. The sales and monthly downloads use the current filters. The inventory export includes all products.';
   if(/\b(forecast|scenario|prediction|ramalan)\b/.test(query))
