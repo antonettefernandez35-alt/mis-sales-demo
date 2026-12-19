@@ -653,12 +653,32 @@ function followUpQuestion(question,previous) {
   if(grand&&city)return 'Order quantity by city';
   return question;
 }
+
+const nameStatement=/^(?:(?:please\s+)?remember(?:\s+that)?[,:]?\s+)?(?:my name is|call me|nama saya)\s+([\p{L}\p{M}][\p{L}\p{M} .’'\-]{0,78}?)[.!]?$/iu;
+const nameQuestion=/^(?:what(?:['’]s|\s+is|\s+was)\s+my name|do you (?:remember|know) my name|tell me my name|siapa nama saya|apa nama saya)[?.!\s]*$/iu;
+const forgetName=/^(?:(?:please\s+)?forget my name|(?:please\s+)?stop remembering my name)[.!]?$/iu;
+function nameFromChat(text) {
+  return text.match(nameStatement)?.[1].trim();
+}
+function rememberedNameReply(question,entries) {
+  if(forgetName.test(question))return 'I’ll stop using your name. You can tell me a new name at any time.';
+  const supplied=nameFromChat(question);
+  if(supplied)return 'I’ll remember that your name is '+supplied+'.';
+  if(!nameQuestion.test(question))return null;
+  for(const entry of entries){
+    if(forgetName.test(entry.question))break;
+    const name=nameFromChat(entry.question);
+    if(name)return 'Your name is '+name+'.';
+  }
+  return 'Tell me your name by saying “My name is …” and I’ll remember it in this chat.';
+}
+
 function sendChat(question) {
   const text=question.trim();
   if(!text)return;
-  const latest=currentChatEntries()[0];
-  const contextQuestion=followUpQuestion(text,latest);
-  const reply=chatReply(contextQuestion);
+  const entries=currentChatEntries();
+  const contextQuestion=followUpQuestion(text,entries[0]);
+  const reply=rememberedNameReply(text,entries)??chatReply(contextQuestion);
   recordQuestion(text,reply,contextQuestion);
   appendChatBubble('You',text);
   appendChatBubble('Assistant',reply);
