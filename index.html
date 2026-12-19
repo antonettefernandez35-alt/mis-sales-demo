@@ -21,6 +21,7 @@ main{max-width:1480px;width:100%;margin:auto;padding:28px 32px 48px;align-self:s
 body{padding-bottom:58px}
 
 .chat-menu{display:block;margin:0;padding:8px 12px;border-bottom:1px solid var(--line)}.chat-menu button{color:var(--ink);border:1px solid #b8ccc3;background:white;font-size:.85rem;padding:.3rem .55rem}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#e0f0e8;color:var(--ink)}.chat-history{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px}.chat-history h3{font-size:1rem}.chat-history ol{padding-left:1.45rem;margin:.6rem 0 0}.chat-history li{padding:.45rem .2rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.chat-history time{display:block;font-size:.78rem;color:var(--muted)}.chat-history p{font-size:.85rem;margin-top:.45rem}.chat-history-status{padding:0 12px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.system-history-list li{padding:.6rem .25rem;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.system-history-list time{display:block;color:var(--muted);font-size:.85rem}.system-history-list:empty{display:none}
 </style>
 </head>
 <body>
@@ -66,7 +67,8 @@ const views = {
   Inventory:['Inventory','Track stock on hand, reorder levels and stock value.'],
   Analytics:['Sales analytics','Compare products, categories, regions and reporting months.'],
   Forecast:['Scenario forecast','Explore how changes in sales and costs affect an equivalent reporting period.'],
-  Reports:['Reports','Download the selected reporting scope as spreadsheet-ready CSV.']
+  Reports:['Reports','Download the selected reporting scope as spreadsheet-ready CSV.'],
+  'Question history':['Question history','Review the questions you sent to the dashboard assistant.']
 };
 const key = 'sbpms-malaysia-v1';
 const money = cents => 'RM ' + (cents / 100).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -279,9 +281,11 @@ function render(message='') {
   const rows=selected(), t=totals(rows);
   $('view').innerHTML={
     Dashboard:()=>dashboard(rows,t),Products:()=>catalogue(false),Sales:()=>saleRegister(rows),
-    Inventory:()=>catalogue(true),Analytics:()=>analytics(rows),Forecast:()=>forecast(rows,t),Reports:()=>reports(rows,t)
+    Inventory:()=>catalogue(true),Analytics:()=>analytics(rows),Forecast:()=>forecast(rows,t),Reports:()=>reports(rows,t),
+    'Question history':()=>panel('Saved questions','<p id="system-history-status" class="muted" role="status" hidden></p><p id="system-history-empty" class="muted">Questions you send in Chat will appear here.</p><ol id="system-history-list" class="system-history-list" aria-label="Questions, newest first"></ol>')
   }[page]();
   if(page==='Forecast')paintForecast(t);
+  if(page==='Question history')renderQuestionHistory('system-history');
   notice(message);
 }
 const field = (name,label,value,type='text',attrs='') => '<label>'+label+'<input required name="'+name+'" id="field-'+name+'" type="'+type+'" value="'+esc(value)+'" '+attrs+'></label>';
@@ -446,8 +450,9 @@ function recordQuestion(question) {
   const entry={question,askedAt:new Date().toISOString()};
   try {localStorage.setItem(questionHistoryKey+':'+id(),JSON.stringify(entry));}
   catch {unsavedQuestions.push(entry);showQuestionStorageStatus();}
+  if(page==='Question history')renderQuestionHistory('system-history');
 }
-function renderQuestionHistory() {
+function renderQuestionHistory(prefix='question-history') {
   const entries=[...unsavedQuestions];
   try {
     for(let i=0;i<localStorage.length;i++){
@@ -460,7 +465,7 @@ function renderQuestionHistory() {
     }
   }catch{showQuestionStorageStatus();}
   entries.sort((a,b)=>b.askedAt.localeCompare(a.askedAt));
-  const list=$('question-history-list');
+  const list=$(prefix+'-list');
   list.replaceChildren(...entries.map(entry=>{
     const item=document.createElement('li');
     const date=document.createElement('time');
@@ -469,7 +474,12 @@ function renderQuestionHistory() {
     item.append(document.createTextNode(entry.question),date);
     return item;
   }));
-  $('question-history-empty').hidden=entries.length>0;
+  $(prefix+'-empty').hidden=entries.length>0;
+  if(prefix==='system-history'){
+    const status=$('system-history-status');
+    status.textContent=$('chat-history-status').textContent;
+    status.hidden=$('chat-history-status').hidden;
+  }
 }
 function showQuestionHistory(open) {
   const toggle=$('question-history-toggle');
@@ -482,7 +492,9 @@ function showQuestionHistory(open) {
 }
 $('question-history-toggle').addEventListener('click',()=>showQuestionHistory($('question-history').hidden));
 window.addEventListener('storage',event=>{
-  if((event.key===null||event.key.startsWith(questionHistoryKey+':'))&&!$('question-history').hidden)renderQuestionHistory();
+  if(event.key!==null&&!event.key.startsWith(questionHistoryKey+':'))return;
+  if(!$('question-history').hidden)renderQuestionHistory();
+  if(page==='Question history')renderQuestionHistory('system-history');
 });
 
 function showChat(open,focusToggle=false) {
