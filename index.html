@@ -179,12 +179,17 @@ function yearlyCityQuantities() {
       sum+(s.region==='Sarawak'&&s.city===city&&s.date.startsWith(year+'-')?s.qty:0),0))
   }));
 }
+const combinedCityQuantity=quantities=>quantities.reduce((sum,quantity)=>sum+quantity,0);
+const grandCityQuantities=rows=>sarawakCities.map((city,index)=>rows.reduce((sum,row)=>sum+row.quantities[index],0));
 function cityQuantityReport() {
-  const rows=yearlyCityQuantities().map(({year,quantities})=>[year,...quantities.map(integer)]);
+  const yearly=yearlyCityQuantities();
+  const rows=yearly.map(({year,quantities})=>[year,...quantities.map(integer),integer(combinedCityQuantity(quantities))]);
+  const grand=grandCityQuantities(yearly);
+  const footer='<tfoot><tr><th scope="row">Grand total</th>'+[...grand,combinedCityQuantity(grand)].map(value=>'<td>'+integer(value)+'</td>').join('')+'</tr></tfoot>';
   const unassigned=data.sales.reduce((sum,s)=>sum+(s.region==='Sarawak'&&!sarawakCities.includes(s.city)?s.qty:0),0);
   return panel('Order quantity by city and year',
     '<p class="muted">All available years. The sample city split is illustrative. Only sales with a named city are included.</p>'+
-    table(['Year',...sarawakCities],rows)+
+    table(['Year',...sarawakCities,'Combined total'],rows,footer)+
     '<p class="muted">'+integer(unassigned)+' Sarawak units have no city assigned.</p>');
 }
 
@@ -451,9 +456,10 @@ window.addEventListener('storage',event=>{
 function chatReply(question) {
   const query=question.toLowerCase();
   if(/\b(kuching|sri[\s-]+aman)\b/i.test(query)||/\b(order quantity by city|city quantities)\b/i.test(query)){
-    const comparison=yearlyCityQuantities().map(({year,quantities})=>
-      year+' — '+sarawakCities.map((city,i)=>city+' '+integer(quantities[i])+' units').join(', ')).join('. ');
-    return comparison+'. Illustrative city assignments are used in the sample sales. See Order quantity by city and year on the dashboard.';
+    const rows=yearlyCityQuantities();
+    const describe=quantities=>sarawakCities.map((city,i)=>city+' '+integer(quantities[i])+' units').concat('combined '+integer(combinedCityQuantity(quantities))+' units').join(', ');
+    const comparison=rows.map(({year,quantities})=>year+' — '+describe(quantities)).join('. ');
+    return comparison+'. Grand total — '+describe(grandCityQuantities(rows))+'. The sample city split is illustrative.';
   }
   if(/\b(export|reports?|csv|download|laporan|muat turun)\b/.test(query))
     return 'Open Reports and choose Monthly performance CSV, Sales transactions CSV or Inventory CSV. The sales and monthly downloads use the current filters. The inventory export includes all products.';
