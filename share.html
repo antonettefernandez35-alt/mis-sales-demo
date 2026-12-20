@@ -43,7 +43,7 @@ label[hidden]{display:none}
       <ol id="question-history-list" aria-label="Questions, newest first"></ol>
     </section>
     <div id="chat-log" class="chat-log" role="log" aria-label="Conversation" tabindex="0">
-      <p><strong>Assistant</strong><br>Ask about your filtered sales, low stock or how to use the dashboard. Replies use built-in rules.</p>
+      <p><strong>Assistant</strong><br>Ask about the 2025–2026 sample sales, stock levels or how to use the dashboard.</p>
     </div>
     <div class="chat-prompts" id="chat-prompts" aria-label="Suggested questions">
       <button type="button">Sales summary</button><button type="button">Order quantity by city</button><button type="button">Low stock</button><button type="button">Export a report</button>
@@ -455,6 +455,9 @@ window.addEventListener('storage',event=>{
 
 function chatReply(question) {
   const query=question.toLowerCase();
+  if (/\b(202[0-4]|kapit|workbook|pdf|division|district|delivery truck|shipping)\b/.test(query) || /\btables\b.*\b(lose|loss|cost)\b|\b(why|lose|loss)\b.*\btables\b/.test(query)) {
+    return 'This public demo uses 2025–2026 sample data. Your 2020–2023 Excel and PDF reports are available in the chatbot on your laptop. For this demo, try “Sales summary”, “Order quantity by city”, or “Low stock”.';
+  }
   if(/\b(kuching|sri[\s-]+aman)\b/i.test(query)||/\b(order quantity by city|city quantities)\b/i.test(query)){
     const rows=yearlyCityQuantities();
     const describe=quantities=>sarawakCities.map((city,i)=>city+' '+integer(quantities[i])+' units').concat('combined '+integer(combinedCityQuantity(quantities))+' units').join(', ');
