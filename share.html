@@ -48,6 +48,7 @@ th{background:#fbe9ef;color:#66394b}tbody tr:hover{background:#fff3f7}.pill{back
 .notice{background:#fce5ed;color:#84203d}.chat-panel{border-radius:18px;width:min(400px,calc(100vw - 28px));box-shadow:0 16px 45px #62203734}.chat-header{background:#7b1d3d}.chat-header button{border-color:#f2b9cb}.chat-header button:hover{background:#ffffff24}.chat-log p{background:#fcf0f4}.chat-log p[data-speaker="You"]{background:#f8dce6}.chat-menu button{border-color:#e5bcc8}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#f9e2ea}.chat-toggle{padding:.65rem 1.1rem;box-shadow:0 6px 20px #94265040}
 @media(max-width:1000px){main{padding:22px}.brand{align-items:flex-start}.brand-mark{width:32px;height:32px;flex-basis:32px;padding:5px}.brand strong{font-size:.89rem}}
 @media(max-width:680px){aside{padding:12px 15px}.brand{padding:0 0 10px;align-items:center}#nav{margin-top:9px;gap:4px}#nav button{padding:.35rem .55rem;font-size:.82rem}main{padding:14px 13px 32px}.header{min-height:0;padding:19px 16px;border-radius:15px}.grid{gap:10px}.panel,.kpi{padding:13px}.filters{gap:8px;padding:10px}.filters label{min-width:0}.filters select{max-width:100%}}
+.chat-menu{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -60,7 +61,7 @@ th{background:#fbe9ef;color:#66394b}tbody tr:hover{background:#fff3f7}.pill{back
 <div class="chat-widget">
   <section id="chat-panel" class="chat-panel" aria-labelledby="chat-title" hidden>
     <header class="chat-header"><h2 id="chat-title">Dashboard assistant</h2><button type="button" id="chat-close">Close</button></header>
-    <nav class="chat-menu" aria-label="Chat menu"><button type="button" id="question-history-toggle" aria-expanded="false" aria-controls="question-history">Question history</button></nav>
+    <nav class="chat-menu" aria-label="Chat menu"><button type="button" id="question-history-toggle" aria-expanded="false" aria-controls="question-history">Question history</button><button type="button" id="chat-clear" title="Start a fresh chat and keep saved questions">Clear chat</button></nav>
     <p id="chat-history-status" class="chat-history-status" role="status" hidden></p>
     <section id="question-history" class="chat-history" aria-labelledby="question-history-title" tabindex="0" hidden>
       <h3 id="question-history-title">Saved questions</h3>
@@ -605,6 +606,13 @@ function sendChat(question) {
 }
 $('chat-toggle').addEventListener('click',()=>showChat($('chat-panel').hidden,true));
 $('chat-close').addEventListener('click',()=>showChat(false,true));
+const chatWelcome=$('chat-log').firstElementChild.cloneNode(true);
+$('chat-clear').addEventListener('click',()=>{
+  if(!$('question-history').hidden)showQuestionHistory(false);
+  $('chat-log').replaceChildren(chatWelcome.cloneNode(true));
+  $('chat-input').value='';
+  $('chat-input').focus();
+});
 $('chat-panel').addEventListener('keydown',event=>{
   if(event.key==='Escape'){event.preventDefault();showChat(false,true);}
 });
