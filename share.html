@@ -49,18 +49,18 @@ th{background:#fbe9ef;color:#66394b}tbody tr:hover{background:#fff3f7}.pill{back
 @media(max-width:1000px){main{padding:22px}.brand{align-items:flex-start}.brand-mark{width:32px;height:32px;flex-basis:32px;padding:5px}.brand strong{font-size:.89rem}}
 @media(max-width:680px){aside{padding:12px 15px}.brand{padding:0 0 10px;align-items:center}#nav{margin-top:9px;gap:4px}#nav button{padding:.35rem .55rem;font-size:.82rem}main{padding:14px 13px 32px}.header{min-height:0;padding:19px 16px;border-radius:15px}.grid{gap:10px}.panel,.kpi{padding:13px}.filters{gap:8px;padding:10px}.filters label{min-width:0}.filters select{max-width:100%}}
 
-/* Dark pink dashboard palette */
-:root{background:#fff6fb;color:#3d2440;--ink:#482c4a;--teal:#951c60;--line:#efdaea;--muted:#694d6c}
-aside{background:linear-gradient(155deg,#74204f,#501035 70%,#3c0b2b);color:#fff1f9;border-right:1px solid var(--line)}
-.brand{border-color:#f4a9d14d}.brand-mark{background:#f9adde}.brand-mark i{background:#86265f}aside small{color:#facfe8}
-#nav button{color:#fff0f8}#nav button:hover{background:#ffffff20;color:white}#nav button[aria-current]{background:#f4a6d6;color:#4f0d35;box-shadow:0 5px 14px #a62f7329}
-.header{background:radial-gradient(ellipse at 94% 8%,#a92e74 0%,transparent 55%),linear-gradient(115deg,#761549,#921d60);color:#fff7fc;border:1px solid #982565;box-shadow:0 10px 26px #8a397617}
-.header .eyebrow{color:#ffd2ed}.header .muted{color:#ffe1f2}.header button.primary{background:#ffd9ef;color:#641240;border-color:#ffd9ef}button.primary{background:#951c60;color:white;border-color:#951c60}.header button.primary:hover{background:#fff0f9}button.primary:hover{background:#711346}
+/* Light pink dashboard palette */
+:root{background:#fff8fb;color:#3d2440;--ink:#482c4a;--teal:#a62f73;--line:#efdaea;--muted:#694d6c}
+aside{background:linear-gradient(155deg,#ffe7f2,#fff2f8 65%,#faedf9);color:#4f244b;border-right:1px solid var(--line)}
+.brand{border-color:#e8bfd8}.brand-mark{background:#f5badc}.brand-mark i{background:#86265f}aside small{color:#775273}
+#nav button{color:#563451}#nav button:hover{background:#fae0ef;color:#563451}#nav button[aria-current]{background:#f6cbe4;color:#61254c;box-shadow:0 5px 14px #a62f731a}
+.header{background:radial-gradient(ellipse at 94% 8%,#f9d6e9 0%,transparent 55%),linear-gradient(115deg,#fff1f7,#fbe0ed);color:#492044;border:1px solid #edc9e1;box-shadow:0 10px 26px #8a397617}
+.header .eyebrow{color:#894169}.header .muted{color:#65425f}.header button.primary,button.primary{background:#a62f73;color:white;border-color:#a62f73}.header button.primary:hover,button.primary:hover{background:#852359}
 button,input,select{border-color:#e3c2d9}button:hover{background:#fdeaf6}
-.panel,.kpi{background:#fffcfe;box-shadow:0 4px 14px #8530600d}.kpi{border-top-color:#e9aed1}.kpi:first-child{background:linear-gradient(125deg,#8e1a5c,#a72b72);color:#fff9fd;border-color:#a62f73}.kpi:first-child small{color:#ffe4f3}.kpi:nth-child(3){border-top-color:#caa8e0}.kpi:nth-child(4){border-top-color:#efb7b8}
+.panel,.kpi{background:#fffcfe;box-shadow:0 4px 14px #8530600d}.kpi{border-top-color:#e9aed1}.kpi:first-child{background:linear-gradient(125deg,#f8c7e2,#fbe0ed);color:#542749;border-color:#e7a5cc}.kpi:first-child small{color:#68405c}.kpi:nth-child(3){border-top-color:#caa8e0}.kpi:nth-child(4){border-top-color:#efb7b8}
 .filters label{color:#664461}.track{background:#faeaf4}.track>i{background:linear-gradient(90deg,#ad397b,#d969aa)}.legend em{color:#785093}
 th{background:#faeaf5;color:#684363}tbody tr:hover{background:#fff2fa}.pill{background:#f7e4f3;color:#783865}
-.notice{background:#f8e6f4;color:#783865}.chat-header{background:#821951}.chat-log p{background:#faf0f8}.chat-log p[data-speaker="You"]{background:#f9deef}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#fae4f2}
+.notice{background:#f8e6f4;color:#783865}.chat-header{background:#96326e}.chat-log p{background:#faf0f8}.chat-log p[data-speaker="You"]{background:#f9deef}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#fae4f2}
 </style>
 </head>
 <body>
@@ -206,7 +206,7 @@ const chart = points => {
     return '<circle tabindex="0" aria-label="'+description+'" cx="'+x(i)+'" cy="'+y(t[attr])+'" r="4" fill="'+color+'"><title>'+description+'</title></circle>';
   }).join('');
   const labels=points.map((t,i)=>i%Math.ceil(points.length/6)===0?'<text x="'+x(i)+'" y="200" text-anchor="middle">'+labelMonth(t.label).slice(0,3)+(year?'':' '+t.label.slice(2,4))+'</text>':'').join('');
-  return '<svg class="chart" viewBox="0 0 630 211" role="group" aria-label="Monthly revenue and gross profit line chart">'+rules+series('revenue','#951c60','revenue')+series('profit','#785093','gross profit')+labels+'</svg><div class="legend"><b>● Revenue</b><em>● Gross profit</em></div>';
+  return '<svg class="chart" viewBox="0 0 630 211" role="group" aria-label="Monthly revenue and gross profit line chart">'+rules+series('revenue','#a62f73','revenue')+series('profit','#785093','gross profit')+labels+'</svg><div class="legend"><b>● Revenue</b><em>● Gross profit</em></div>';
 };
 const scope = () => [year||'All years',period==='0'?'All months':'Q'+period,category||'All categories',region||'All regions'].join(' · ');
 
