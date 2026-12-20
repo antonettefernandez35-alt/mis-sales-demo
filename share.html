@@ -48,19 +48,6 @@ th{background:#fbe9ef;color:#66394b}tbody tr:hover{background:#fff3f7}.pill{back
 .notice{background:#fce5ed;color:#84203d}.chat-panel{border-radius:18px;width:min(400px,calc(100vw - 28px));box-shadow:0 16px 45px #62203734}.chat-header{background:#7b1d3d}.chat-header button{border-color:#f2b9cb}.chat-header button:hover{background:#ffffff24}.chat-log p{background:#fcf0f4}.chat-log p[data-speaker="You"]{background:#f8dce6}.chat-menu button{border-color:#e5bcc8}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#f9e2ea}.chat-toggle{padding:.65rem 1.1rem;box-shadow:0 6px 20px #94265040}
 @media(max-width:1000px){main{padding:22px}.brand{align-items:flex-start}.brand-mark{width:32px;height:32px;flex-basis:32px;padding:5px}.brand strong{font-size:.89rem}}
 @media(max-width:680px){aside{padding:12px 15px}.brand{padding:0 0 10px;align-items:center}#nav{margin-top:9px;gap:4px}#nav button{padding:.35rem .55rem;font-size:.82rem}main{padding:14px 13px 32px}.header{min-height:0;padding:19px 16px;border-radius:15px}.grid{gap:10px}.panel,.kpi{padding:13px}.filters{gap:8px;padding:10px}.filters label{min-width:0}.filters select{max-width:100%}}
-
-/* Lavender dashboard palette */
-:root{background:#faf6ff;color:#2f2344;--ink:#382552;--teal:#7045a5;--line:#e5d8f4;--muted:#625276}
-aside{background:linear-gradient(155deg,#ebddfa,#f5edfd 65%,#efe6fb);color:#432d65;border-right:1px solid var(--line)}
-.brand{border-color:#d8c5ef}.brand-mark{background:#d5bef4}.brand-mark i{background:#593685}aside small{color:#67517f}
-#nav button{color:#543a76}#nav button:hover{background:#ebdef8;color:#543a76}#nav button[aria-current]{background:#dfcef7;color:#482666;box-shadow:0 5px 14px #7045a51a}
-.header{background:radial-gradient(ellipse at 94% 8%,#e5d1fa 0%,transparent 55%),linear-gradient(115deg,#f7eeff,#f0e3fb);color:#3f245d;border:1px solid #e2d2f2;box-shadow:0 10px 26px #58368517}
-.header .eyebrow{color:#694194}.header .muted{color:#5f4878}.header button.primary,button.primary{background:#7045a5;color:white;border-color:#7045a5}.header button.primary:hover,button.primary:hover{background:#563281}
-button,input,select{border-color:#d9c8ee}button:hover{background:#eee4f9}
-.panel,.kpi{background:#fefcff;box-shadow:0 4px 14px #5836850d}.kpi{border-top-color:#d5bdec}.kpi:first-child{background:linear-gradient(125deg,#e4cef8,#f0e3fb);color:#4a2e69;border-color:#c7a9e9}.kpi:first-child small{color:#61467e}.kpi:nth-child(3){border-top-color:#bfa1e8}.kpi:nth-child(4){border-top-color:#ddafd0}
-.filters label{color:#5e4779}.track{background:#eee5f9}.track>i{background:linear-gradient(90deg,#7348ad,#a77dd5)}.legend em{color:#a34879}
-th{background:#f1e7fb;color:#5c4377}tbody tr:hover{background:#f6effc}.pill{background:#eee0f9;color:#643d8e}
-.notice{background:#efe2f9;color:#643d8e}.chat-header{background:#663c98}.chat-log p{background:#f5eefb}.chat-log p[data-speaker="You"]{background:#eaddf7}.chat-menu button:hover,.chat-menu button[aria-expanded=true]{background:#ede0f8}
 </style>
 </head>
 <body>
@@ -206,7 +193,7 @@ const chart = points => {
     return '<circle tabindex="0" aria-label="'+description+'" cx="'+x(i)+'" cy="'+y(t[attr])+'" r="4" fill="'+color+'"><title>'+description+'</title></circle>';
   }).join('');
   const labels=points.map((t,i)=>i%Math.ceil(points.length/6)===0?'<text x="'+x(i)+'" y="200" text-anchor="middle">'+labelMonth(t.label).slice(0,3)+(year?'':' '+t.label.slice(2,4))+'</text>':'').join('');
-  return '<svg class="chart" viewBox="0 0 630 211" role="group" aria-label="Monthly revenue and gross profit line chart">'+rules+series('revenue','#7045a5','revenue')+series('profit','#a34879','gross profit')+labels+'</svg><div class="legend"><b>● Revenue</b><em>● Gross profit</em></div>';
+  return '<svg class="chart" viewBox="0 0 630 211" role="group" aria-label="Monthly revenue and gross profit line chart">'+rules+series('revenue','#a62047','revenue')+series('profit','#79507f','gross profit')+labels+'</svg><div class="legend"><b>● Revenue</b><em>● Gross profit</em></div>';
 };
 const scope = () => [year||'All years',period==='0'?'All months':'Q'+period,category||'All categories',region||'All regions'].join(' · ');
 
